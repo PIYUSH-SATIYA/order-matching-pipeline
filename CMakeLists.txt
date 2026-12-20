@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.16)
+project(order_matching_pipeline LANGUAGES CXX)
+
+# -Wformat=2 catches CSV format-string/argument mismatches at compile time.
+add_compile_options(-Wall -Wextra -Wformat=2)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# ---------------------------------------------------------------------------
+# Sanitizer build options
+# Usage:
+#   cmake -S . -B build-asan -DENABLE_SANITIZERS=ON
+#   cmake -S . -B build-tsan -DENABLE_TSAN=ON
+# ASan/UBSan and TSan cannot coexist; build them in separate directories.
+# ---------------------------------------------------------------------------
+option(ENABLE_SANITIZERS "Build with ASan/UBSan" OFF)
+option(ENABLE_TSAN "Build with ThreadSanitizer" OFF)
+
+if(ENABLE_SANITIZERS AND ENABLE_TSAN)
+    message(FATAL_ERROR "ASan/UBSan and ThreadSanitizer must be built separately.")
+endif()
+
+if(ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined -g -O0)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
+if(ENABLE_TSAN)
+    add_compile_options(-fsanitize=thread -g -O1)
+    add_link_options(-fsanitize=thread)
+endif()
+
+# Benchmarks are meaningless unoptimized: default to Release unless a sanitizer
+# build was requested.
+if(NOT CMAKE_BUILD_TYPE AND NOT ENABLE_SANITIZERS AND NOT ENABLE_TSAN)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+find_package(Threads REQUIRED)
+enable_testing()
+
+# Executables, tests, and benchmarks are added as their source files land.

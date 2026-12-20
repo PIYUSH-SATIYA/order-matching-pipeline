@@ -1,0 +1,10 @@
+build/
+build-*/
+build*/
+*.o
+*.out
+compile_commands.json
+.cache/
+results/
+__pycache__/
+*.pyc

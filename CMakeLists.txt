@@ -41,3 +41,7 @@ find_package(Threads REQUIRED)
 enable_testing()
 
 # Executables, tests, and benchmarks are added as their source files land.
+
+add_executable(wire_test tests/test_wire.cpp)
+target_include_directories(wire_test PRIVATE include)
+add_test(NAME wire_test COMMAND wire_test)

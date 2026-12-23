@@ -52,3 +52,10 @@ add_executable(order_book_test
 )
 target_include_directories(order_book_test PRIVATE include)
 add_test(NAME order_book_test COMMAND order_book_test)
+
+add_executable(matching_engine_test
+    tests/test_matching_engine.cpp
+    src/order_book.cpp
+)
+target_include_directories(matching_engine_test PRIVATE include)
+add_test(NAME matching_engine_test COMMAND matching_engine_test)

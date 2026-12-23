@@ -45,3 +45,10 @@ enable_testing()
 add_executable(wire_test tests/test_wire.cpp)
 target_include_directories(wire_test PRIVATE include)
 add_test(NAME wire_test COMMAND wire_test)
+
+add_executable(order_book_test
+    tests/test_order_book.cpp
+    src/order_book.cpp
+)
+target_include_directories(order_book_test PRIVATE include)
+add_test(NAME order_book_test COMMAND order_book_test)

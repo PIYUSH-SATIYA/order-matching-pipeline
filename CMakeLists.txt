@@ -59,3 +59,11 @@ add_executable(matching_engine_test
 )
 target_include_directories(matching_engine_test PRIVATE include)
 add_test(NAME matching_engine_test COMMAND matching_engine_test)
+
+add_executable(ring_buffer_test
+    tests/test_ring_buffer.cpp
+    src/ring_buffer.cpp
+)
+target_include_directories(ring_buffer_test PRIVATE include)
+target_link_libraries(ring_buffer_test PRIVATE Threads::Threads)
+add_test(NAME ring_buffer_test COMMAND ring_buffer_test)

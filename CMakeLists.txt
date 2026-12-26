@@ -67,3 +67,16 @@ add_executable(ring_buffer_test
 target_include_directories(ring_buffer_test PRIVATE include)
 target_link_libraries(ring_buffer_test PRIVATE Threads::Threads)
 add_test(NAME ring_buffer_test COMMAND ring_buffer_test)
+
+add_executable(matching_engine
+    src/main.cpp
+    src/order_book.cpp
+    src/ring_buffer.cpp
+    src/network_epoll.cpp
+)
+target_include_directories(matching_engine PRIVATE include)
+target_link_libraries(matching_engine PRIVATE Threads::Threads)
+
+add_executable(load_client tools/load_client.cpp)
+target_include_directories(load_client PRIVATE include)
+target_link_libraries(load_client PRIVATE Threads::Threads)

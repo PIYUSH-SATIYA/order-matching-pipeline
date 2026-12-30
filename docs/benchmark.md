@@ -189,7 +189,33 @@ session run in this repository.
 - Mechanism evidence uses in-process counters (`getrusage`, schedstat, queue
   counters, epoll syscall counts) because `perf`/`strace` may be unavailable.
 
-## 7. Limitations
+## 7. Results snapshot
+
+The latest session is compiled in
+[`benchmark_report.md`](benchmark_report.md). Key observations from that run:
+
+- At 200k orders/s, the SPSC queue with fast-slab book and pinned engine had the
+  best clean tail (p50 25.8 µs, clean p99.9 65.3 µs over 9/10 clean runs). The
+  mutex queue was slower at p99.9 and reached only 3.39 M/s unthrottled versus
+  5.51 M/s for SPSC, with roughly 167k–170k network-thread voluntary context
+  switches per unthrottled mutex run.
+- The V1 map/list book dominated service time at the tail (clean p99.9 6.76 ms
+  versus 65–88 µs for the fast book) and was about 3× slower in the isolated
+  order-book benchmark (11.66 M/s versus 33.71 M/s).
+- Heap and slab node allocation were within run-to-run spread end-to-end at
+  200k orders/s, while slab was faster in isolation (1.36× alloc, 1.54× free).
+  Best-case false-sharing throughput did not favor the padded layout on this
+  host (0.86×).
+- The saturation sweep placed the mutex knee between 3.2 and 6.4 M/s offered
+  (tens of thousands of full waits and multi-millisecond latency at 6.4 M/s),
+  while SPSC absorbed 6.4 M/s with zero full waits.
+- Arrival (client/TCP/epoll ingress) accounted for roughly 44–55% of clean
+  p99.9 on the fast book, and two runs were host-contended before parse. The
+  profile workloads sustained the offered rate across all five profiles, with
+  `invalid-mix` rejecting malformed and duplicate traffic as counted in their
+  manifests.
+
+## 8. Limitations
 
 - One host, one kernel, one compiler; not a hardware or cloud benchmark matrix.
 - Governor may remain `powersave` with turbo enabled; clocks vary. `platform_profile`

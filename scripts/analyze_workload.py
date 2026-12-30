@@ -88,18 +88,21 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     summary = []
     groups = sorted({(r["profile"], r.get("config", "")) for r in rows})
+    latency_keys = ("p50", "p95", "p99", "p999")
     for profile, config in groups:
         group = [r for r in rows if r["profile"] == profile and r.get("config", "") == config]
         label = profile
         if len({r.get("config", "") for r in rows if r["profile"] == profile}) > 1:
             suffix = config.rsplit("-", 1)[-1] if config else "unknown"
             label = f"{profile} / {suffix}"
-        summary.append({"profile": label, "runs": len(group),
-                        **{key: med(group, key) for key in
-                           ("p50", "p95", "p99", "p999", "throughput", "accepted",
-                            "rejected", "invalid", "trades", "queue_full_waits",
-                            "queue_empty_waits", "invalid_generated", "duplicate_generated",
-                            "valid_generated")}})
+        values = {key: med(group, key) for key in
+                  ("p50", "p95", "p99", "p999", "throughput", "accepted",
+                   "rejected", "invalid", "trades", "queue_full_waits",
+                   "queue_empty_waits", "invalid_generated", "duplicate_generated",
+                   "valid_generated")}
+        for key in latency_keys:
+            values[key] = values[key] / 1000.0
+        summary.append({"profile": label, "runs": len(group), **values})
     plots = output / "plots"
     plots.mkdir(exist_ok=True)
     svg_bar(plots / "latency-p50.svg", "Median latency by workload (us)", summary, "p50", "#1f4e79")
@@ -111,7 +114,7 @@ def main() -> None:
     (output / "analysis.json").write_text(json.dumps({"runs": rows, "summary": summary}, indent=2))
     with (output / "summary.md").open("w") as fh:
         fh.write(f"# Workload results: {output.name}\n\n")
-        fh.write(f"Runs: {len(rows)}. Baseline `results/raw/` was not read or modified.\n\n")
+        fh.write(f"Runs: {len(rows)}. Latency values are medians across repetitions in microseconds.\n\n")
         fh.write("| profile | runs | p50 (us) | p95 (us) | p99 (us) | p99.9 (us) | throughput | accepted | rejected | parser invalid | generated invalid | duplicates | trades |\n")
         fh.write("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
         for r in summary:

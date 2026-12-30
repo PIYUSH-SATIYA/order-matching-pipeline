@@ -84,3 +84,10 @@ target_link_libraries(load_client PRIVATE Threads::Threads)
 add_executable(slab_allocator_test tests/test_slab_allocator.cpp)
 target_include_directories(slab_allocator_test PRIVATE include)
 add_test(NAME slab_allocator_test COMMAND slab_allocator_test)
+
+add_executable(order_book_fast_test
+    tests/test_order_book_fast.cpp
+    src/order_book.cpp
+)
+target_include_directories(order_book_fast_test PRIVATE include)
+add_test(NAME order_book_fast_test COMMAND order_book_fast_test)

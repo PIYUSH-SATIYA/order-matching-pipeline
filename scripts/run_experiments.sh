@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Component experiments not covered by the integrated matrix:
 #   * allocator isolation: fast-slab vs fast-heap vs v1 (map/list book)
-#   * SCHED_FIFO capability probe (expected to fail without CAP_SYS_NICE)
 #
 # Queue, scheduling (default/pin) and network comparisons come from run_matrix.sh.
 set -euo pipefail
@@ -41,27 +40,5 @@ for book in fast-slab fast-heap v1; do
   run_kind "$config" "$book" latency "$LAT_RUNS" "$LAT_ORDERS" "$LAT_RATE"
   run_kind "$config" "$book" throughput "$THR_RUNS" "$THR_ORDERS" 0
 done
-
-# SCHED_FIFO probe: record the exact failure instead of pretending it worked.
-echo "== probing SCHED_FIFO capability"
-RT_LOG="$RESULTS/rt-attempt.txt"
-set +e
-timeout 10 "$BIN/matching_engine" --port 9500 --queue spsc --book fast-slab \
-  --net epoll --sched rt --cpu-engine 2 --cpu-net 4 --warmup 1000 \
-  --config rt-probe --run 0 --kind latency >"$RT_LOG" 2>&1
-RT_RC=$?
-set -e
-{
-  echo "exit_code=$RT_RC"
-  echo "note=SCHED_FIFO requires CAP_SYS_NICE or a realtime RLIMIT; see log below"
-  echo "--- log ---"
-  cat "$RT_LOG"
-} >"$RT_LOG.tmp"
-mv "$RT_LOG.tmp" "$RT_LOG"
-if [ "$RT_RC" -eq 2 ]; then
-  echo "SCHED_FIFO correctly reported as unavailable (rc=2); see $RT_LOG"
-else
-  echo "warning: RT probe returned rc=$RT_RC (expected 2); see $RT_LOG" >&2
-fi
 
 echo "component experiments complete: $RESULTS/raw"

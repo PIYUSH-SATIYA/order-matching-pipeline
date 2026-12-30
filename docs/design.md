@@ -18,7 +18,7 @@ fixed.
 
 Supported scope: Linux, C++20, CMake, pthreads only, epoll network backend, 40-byte
 new-order wire protocol, two book implementations, two node allocators, two queue
-implementations, optional thread pinning/RT, and benchmark instrumentation/scripts.
+implementations, optional thread pinning, and benchmark instrumentation/scripts.
 
 ## 2. Threading model and ownership
 
@@ -263,19 +263,15 @@ empty), `empty()/full()` as applicable, and `fullWaits()/emptyWaits()` counters.
 
 - `pinThisThread(cpu)` sets the current thread's CPU affinity with
   `pthread_setaffinity_np` (no-op for `cpu < 0`).
-- `setRealtimeFifo(prio)` calls `pthread_setschedparam(SCHED_FIFO)`; returns false
-  if denied (no `CAP_SYS_NICE`/`rtprio` limit).
 
 Server modes: `default` (unpinned), `pin` (engine thread pinned to `--cpu-engine`;
-network thread pinned only if `--cpu-net >= 0`), `rt` (pin + `SCHED_FIFO(50)`).
-If RT setup fails, the server logs the failure and reports it honestly; benchmark
-scripts record the probe outcome in `results/rt-attempt.txt`. Benchmark runs
-generally pin the client away from the engine core; the network thread is left
-floating unless `ME_PIN_NET=1`.
+network thread pinned only if `--cpu-net >= 0`). Benchmark runs generally pin the
+client away from the engine core; the network thread is left floating unless
+`ME_PIN_NET=1`.
 
-Caveat: without `isolcpus`, SMT isolation, or realtime privileges, a pinned thread
-can still share a physical core or be preempted by the host. Run-queue wait
-statistics capture part of that scheduling delay.
+Caveat: without `isolcpus` or SMT isolation, a pinned thread can still share a
+physical core or be preempted by the host. Run-queue wait statistics capture part
+of that scheduling delay.
 
 ## 10. Measurement and instrumentation
 
@@ -331,7 +327,7 @@ uses `TeeSink` + `EventManager`/`TradeLogSink`; no-log measured runs use
   `--sched`, `--cpu-engine`, `--cpu-net`, `--warmup`, `--samples`, `--stats`,
   `--config`, `--run`, `--kind`, `--offered-rate`, `--count-migrations`,
   `--exit-on-disconnect`, `--log`). Validates choices and requires `--cpu-engine`
-  for `pin`/`rt`.
+  for `pin`.
 - Installs a `SIGINT` handler setting `g_stop`.
 - Dispatches `runWithBook<Queue>` → `runApp<Queue, Book>` for queue × book
   combinations (mutex/spsc × v1/fast-slab/fast-heap).

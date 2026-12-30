@@ -54,8 +54,8 @@ frequency scaling, thermal throttling, SMT sharing, and interrupts can add
 milliseconds before the pipeline acts.
 
 - `scripts/env.sh` records host, CPU topology, governor, EPP/power profile,
-  turbo/boost, SMT, kernel cmdline, thermal state, privileges (`rtprio_limit`,
-  `perf_event_paranoid`), toolchain, loadavg, top CPU consumers, and pin map.
+  turbo/boost, SMT, kernel cmdline, thermal state, `perf_event_paranoid`,
+  toolchain, loadavg, top CPU consumers, and pin map.
 - `scripts/run_session.sh` refuses to start on a dirty tree, switches the platform
   profile to `performance`, rebuilds Release, preserves previous raw data as
   `results/raw-prev-<ts>`, samples thermal/frequency telemetry, and logs phase exit
@@ -70,9 +70,6 @@ milliseconds before the pipeline acts.
   pinned to `ME_CPU_ENGINE` (default 2) under `--sched pin`; network thread left
   floating unless `ME_PIN_NET=1` (pinning it made it a scheduling victim on this
   host).
-- `SCHED_FIFO` is probed by `run_experiments.sh`; if the environment denies
-  realtime priority the failure and rc/errno are recorded in `results/rt-attempt.txt`
-  and reported as blocked, not fabricated.
 
 ## 3. Experiments
 
@@ -81,7 +78,6 @@ milliseconds before the pipeline acts.
 | `run_matrix.sh` latency | queue {mutex, spsc} × sched {default, pin}, book fast-slab, net epoll, 200k orders/s, 1.01M orders | 10 | integrated fixed-rate latency matrix: p50…p99.9, arrival vs service, CPU, kernel ops, queue waits, run-queue wait |
 | `run_matrix.sh` throughput | same 4 configs, 2M orders, unthrottled | 5 | achieved orders/s, CPU per order, context switches, yields |
 | `run_experiments.sh` allocator | books `fast-slab`, `fast-heap`, `v1` at 200k orders/s (+ unthrottled throughput) | 10 / 5 | isolate slab vs aligned heap vs map/list book |
-| `run_experiments.sh` RT probe | `--sched rt` | 1 | capability probe; record success or honest denial |
 | `run_saturation.sh` | queue {spsc, mutex} × offered rates `50k, 100k, 200k, 400k, 800k, 1.6M, 3.2M, 6.4M, unthrottled`, fast-slab, pinned, epoll | 3 | find knee where queue stops absorbing: achieved rate, percentiles, `queue_full_waits`, `queue_empty_waits`, engine CPU% |
 | `run_components.sh` | `bench_order_book`, `bench_pipeline`, `bench_allocator`, `bench_false_sharing` | 9 | no-network floors: matching-only, queue+matching, allocator isolation, false-sharing cost |
 | `run_probe.sh` | `probe-ingest-epoll`, `probe-client-free`, `probe-net-pinned` | 3 | attribute residual tail to ingress/client scheduling/network-thread placement |
@@ -103,7 +99,7 @@ Full chain (~16 minutes):
 ./scripts/run_session.sh
 ```
 
-It runs env capture → matrix → allocator experiments + RT probe → saturation →
+It runs env capture → matrix → allocator experiments → saturation →
 components → probes → `analyze.py` → `analyze_components.py`, with thermal
 telemetry and a transcript at `results/bench-session-<ts>.log`. Leave the machine
 idle and avoid graphical/heavy CPU load during the run. Previous raw data is
@@ -132,7 +128,7 @@ scripts/analyze_components.py
 Profile workloads:
 
 ```bash
-scripts/run_workload.sh --profile market-like --runs 1 --orders 1010100 --rate 200000
+scripts/run_workload.sh --profile market-like --runs 3 --orders 1010000 --rate 200000
 python3 scripts/analyze_workload.py --input results/workloads --recursive
 ```
 
@@ -150,7 +146,6 @@ Each workload run writes a manifest (seed/generator parameters), server
 | `results/plots/*.svg` | CDF and bar charts |
 | `results/components/`, `results/components-summary.md` | micro-benchmark outputs and analysis |
 | `results/workloads/` | profile-driven workload runs and combined analysis |
-| `results/rt-attempt.txt` | RT probe result |
 | `docs/benchmark_report.md` | committed report compiled from the latest session |
 
 `results/` is ignored by git; fresh tables in the report are produced only from a
@@ -180,8 +175,6 @@ session run in this repository.
   is set to `performance`, EPP and thermal state are recorded, but root-level
   governor/turbo/isolation controls and `isolcpus` are not assumed.
 - SMT is enabled; pinned threads can share a core with host work.
-- `SCHED_FIFO` may be denied without `CAP_SYS_NICE`; then RT configuration is
-  reported blocked.
 - `perf`/`strace` may be unavailable (`perf_event_paranoid`), so no hardware PMU
   counters or syscall traces are required.
 - The wire protocol represents new orders only; profile workloads cannot generate

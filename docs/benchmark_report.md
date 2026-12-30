@@ -42,10 +42,9 @@ Fixed offered rates from 50k to 6.4M orders/s plus unthrottled (3 repetitions pe
 point), reporting achieved rate, latency percentiles, queue full/empty waits, and
 engine CPU.
 
-## Scheduling and RT probe
+## Scheduling
 
-Unpinned vs pinned engine comparisons, migration/run-queue-wait evidence, and the
-recorded outcome of the `SCHED_FIFO` capability probe.
+Unpinned vs pinned engine comparisons and migration/run-queue-wait evidence.
 
 ## Component micro-benchmarks
 

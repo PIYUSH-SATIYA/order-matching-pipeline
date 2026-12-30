@@ -66,11 +66,7 @@ OUT="$RESULTS/env.txt"
   echo
   echo "## Privileges / limits"
   echo "uid=$(id -u) user=$(id -un)"
-  echo "rtprio_limit=$(ulimit -r)"
   echo "perf_event_paranoid=$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo n/a)"
-  if command -v getcap >/dev/null 2>&1; then
-    echo "binary_caps=$(getcap "$ROOT/build-rel/matching_engine" 2>/dev/null || true)"
-  fi
   echo
   echo "## Toolchain"
   c++ --version | head -1

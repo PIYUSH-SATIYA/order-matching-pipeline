@@ -214,7 +214,6 @@ template <class Queue, class Book> int runApp(const Options &opt) {
   LatencyRecorder latency(4'000'000, opt.warmup);
   LatencyRecorder arrival(4'000'000, opt.warmup);
   LatencyRecorder service(4'000'000, opt.warmup);
-  std::atomic<bool> rt_failed{false};
   std::uint64_t seen = 0;
   std::uint64_t measured = 0;
   std::chrono::steady_clock::time_point window_start{};
@@ -223,15 +222,8 @@ template <class Queue, class Book> int runApp(const Options &opt) {
   EngineStats net_es;
 
   std::thread eng_thread([&] {
-    if (opt.sched == "pin" || opt.sched == "rt")
+    if (opt.sched == "pin")
       pinThisThread(opt.cpu_engine);
-    if (opt.sched == "rt" && !setRealtimeFifo(50)) {
-      std::fprintf(stderr,
-                   "SCHED_FIFO denied: need CAP_SYS_NICE or realtime rlimit\n");
-      rt_failed.store(true, std::memory_order_relaxed);
-      g_stop.store(true, std::memory_order_relaxed);
-      return;
-    }
 
     struct rusage base {};
     bool have_base = false;
@@ -349,20 +341,13 @@ template <class Queue, class Book> int runApp(const Options &opt) {
       net_es.runq_ns = (nrunq > nrunq_base) ? nrunq - nrunq_base : 0;
     }
 
-    // The engine exits early on RT failure, so only the live consumer gets a
-    // sentinel.
-    if (!rt_failed.load(std::memory_order_relaxed)) {
-      Order sentinel{};
-      sentinel.id = 0; // reserved shutdown sentinel
-      queue->push(sentinel);
-    }
+    Order sentinel{};
+    sentinel.id = 0; // reserved shutdown sentinel
+    queue->push(sentinel);
   });
 
   net_thread.join();
   eng_thread.join();
-
-  if (rt_failed.load(std::memory_order_relaxed))
-    return 2;
 
   if (tlog && opt.log_path) {
     tlog->flushToFile(opt.log_path);
@@ -473,8 +458,8 @@ static void usage(const char *argv0) {
       "  --queue mutex|spsc            order queue (default spsc)\n"
       "  --book v1|fast-slab|fast-heap order book (default fast-slab)\n"
       "  --net epoll                   network backend (default epoll)\n"
-      "  --sched default|pin|rt        scheduling mode (default default)\n"
-      "  --cpu-engine N                engine core for pin/rt\n"
+      "  --sched default|pin           scheduling mode (default default)\n"
+      "  --cpu-engine N                engine core for pin\n"
       "  --cpu-net N                   network core when sched != default\n"
       "  --warmup N                    discard first N latency samples\n"
       "  --samples PATH                write raw latency samples (binary)\n"
@@ -566,7 +551,7 @@ int main(int argc, char **argv) {
     std::fprintf(stderr, "unsupported --net: %s\n", opt.net.c_str());
     return 1;
   }
-  if (opt.sched != "default" && opt.sched != "pin" && opt.sched != "rt") {
+  if (opt.sched != "default" && opt.sched != "pin") {
     std::fprintf(stderr, "unsupported --sched: %s\n", opt.sched.c_str());
     return 1;
   }

@@ -18,16 +18,3 @@ inline void pinThisThread(int cpu) {
   (void)cpu;
 #endif
 }
-
-// Try to switch the calling thread to SCHED_FIFO at prio.
-// Returns false if the kernel denies it (e.g. no CAP_SYS_NICE / rt rlimit).
-inline bool setRealtimeFifo(int prio) {
-#ifdef __linux__
-  sched_param sp{};
-  sp.sched_priority = prio;
-  return pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) == 0;
-#else
-  (void)prio;
-  return false;
-#endif
-}

@@ -6,7 +6,7 @@
 #   QUEUE   mutex|spsc
 #   BOOK    v1|fast-slab|fast-heap
 #   NET     epoll
-#   SCHED   default|pin|rt
+#   SCHED   default|pin
 #   KIND    latency|throughput
 #   RUN     1-based repetition number
 #   ORDERS  total orders sent (warmup included)

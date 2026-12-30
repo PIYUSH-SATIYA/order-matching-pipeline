@@ -12,12 +12,12 @@
 #      session stays available for comparison;
 #   4. builds Release;
 #   5. runs the whole suite: environment capture, 4-configuration matrix,
-#      allocator experiments + SCHED_FIFO probe, saturation sweep, component
-#      micro-benchmarks, mechanism probes, then both analysis scripts;
+#      allocator experiments, saturation sweep, component micro-benchmarks,
+#      mechanism probes, then both analysis scripts;
 #   6. appends a post-run thermal/frequency snapshot to results/env.txt.
 #
 # A failing phase does not abort the rest of the session: every phase exit code
-# is recorded and printed at the end, so one bad probe cannot cost the whole
+# is recorded and printed at the end, so one failed phase cannot cost the whole
 # run.  All output is mirrored to results/bench-session-<ts>.log.
 #
 # Environment overrides: ME_LAT_RUNS (10), ME_THR_RUNS (5), ME_SAT_REPS (3),

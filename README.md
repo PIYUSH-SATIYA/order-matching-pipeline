@@ -106,8 +106,8 @@ writes one row per run to the stats CSV.
 | `--queue` | `mutex`, `spsc` | producer/consumer queue (default `spsc`) |
 | `--book` | `v1`, `fast-slab`, `fast-heap` | reference book, fast book with slab nodes, fast book with aligned heap nodes (default `fast-slab`) |
 | `--net` | `epoll` | network backend (default `epoll`) |
-| `--sched` | `default`, `pin`, `rt` | scheduler mode: unpinned, engine thread pinned, or pinned + `SCHED_FIFO` |
-| `--cpu-engine` | core id | engine core for `pin`/`rt` |
+| `--sched` | `default`, `pin` | scheduler mode: unpinned or engine thread pinned |
+| `--cpu-engine` | core id | engine core for `pin` |
 | `--cpu-net` | core id | pin network thread when `>= 0` and scheduler mode is not `default` |
 | `--warmup` | count | discard the first N latency samples (default `0`) |
 | `--samples` | path | write raw little-endian `u64` latency samples |
@@ -125,8 +125,7 @@ writes one row per run to the stats CSV.
 The benchmark suite compares:
 
 - **Queue:** blocking mutex ring buffer vs lock-free SPSC ring buffer.
-- **Scheduling:** unpinned vs pinned engine thread (`--sched pin`), plus an RT
-  capability probe.
+- **Scheduling:** unpinned vs pinned engine thread (`--sched pin`).
 - **Allocator/book:** V1 map/list book vs fast book with aligned heap nodes vs
   fast book with slab nodes.
 - **Saturation:** offered rates from 50k to 6.4M orders/s plus unthrottled, tracking
@@ -149,7 +148,7 @@ Individual phases:
 ```bash
 scripts/env.sh                 # results/env.txt
 scripts/run_matrix.sh          # 2 queues × 2 scheduling modes, 10 latency + 5 throughput runs each
-scripts/run_experiments.sh     # allocator A/B + SCHED_FIFO probe
+scripts/run_experiments.sh     # allocator A/B
 scripts/run_saturation.sh      # 2 queues × 9 offered rates + unthrottled
 scripts/run_components.sh      # no-network floors, allocator isolation, false sharing
 scripts/run_probe.sh           # ingress attribution + client/network pinning probes

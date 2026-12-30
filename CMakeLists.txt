@@ -81,6 +81,10 @@ add_executable(load_client tools/load_client.cpp)
 target_include_directories(load_client PRIVATE include)
 target_link_libraries(load_client PRIVATE Threads::Threads)
 
+add_executable(workload_client tools/workload_client.cpp)
+target_include_directories(workload_client PRIVATE include)
+target_link_libraries(workload_client PRIVATE Threads::Threads)
+
 add_executable(slab_allocator_test tests/test_slab_allocator.cpp)
 target_include_directories(slab_allocator_test PRIVATE include)
 add_test(NAME slab_allocator_test COMMAND slab_allocator_test)

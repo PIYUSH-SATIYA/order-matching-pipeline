@@ -21,6 +21,7 @@
 #include "order_book.hpp"
 #include "order_book_fast.hpp"
 #include "ring_buffer.hpp"
+#include "spsc_ring_buffer.hpp"
 
 static std::atomic<bool> g_stop{false};
 
@@ -30,7 +31,7 @@ static void sigint_handler(int) {
 
 struct Options {
   std::uint16_t port = 9000;
-  std::string queue = "mutex";
+  std::string queue = "spsc";
   std::string book = "fast-slab";
   std::string net = "epoll";
   bool exit_on_disconnect = false;
@@ -115,7 +116,7 @@ static void usage(const char *argv0) {
   std::printf(
       "usage: %s [options]\n"
       "  --port N                listen port (default 9000)\n"
-      "  --queue mutex           order queue (default mutex)\n"
+      "  --queue mutex|spsc           order queue (default spsc)\n"
       "  --book v1|fast-slab|fast-heap (default fast-slab)\n"
       "  --net epoll             network backend (default epoll)\n"
       "  --exit-on-disconnect    stop after the last client disconnects\n",
@@ -155,7 +156,7 @@ int main(int argc, char **argv) {
     }
   }
 
-  if (opt.queue != "mutex") {
+  if (opt.queue != "mutex" && opt.queue != "spsc") {
     std::fprintf(stderr, "unsupported --queue: %s\n", opt.queue.c_str());
     return 1;
   }
@@ -166,6 +167,10 @@ int main(int argc, char **argv) {
   if (opt.net != "epoll") {
     std::fprintf(stderr, "unsupported --net: %s\n", opt.net.c_str());
     return 1;
+  }
+
+  if (opt.queue == "spsc") {
+    return runWithBook<SpscRingBuffer<16384>>(opt);
   }
 
   return runWithBook<RingBuffer>(opt);

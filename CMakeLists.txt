@@ -91,3 +91,8 @@ add_executable(order_book_fast_test
 )
 target_include_directories(order_book_fast_test PRIVATE include)
 add_test(NAME order_book_fast_test COMMAND order_book_fast_test)
+
+add_executable(spsc_ring_buffer_test tests/test_spsc_ring_buffer.cpp)
+target_include_directories(spsc_ring_buffer_test PRIVATE include)
+target_link_libraries(spsc_ring_buffer_test PRIVATE Threads::Threads)
+add_test(NAME spsc_ring_buffer_test COMMAND spsc_ring_buffer_test)

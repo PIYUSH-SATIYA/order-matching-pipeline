@@ -85,6 +85,28 @@ add_executable(workload_client tools/workload_client.cpp)
 target_include_directories(workload_client PRIVATE include)
 target_link_libraries(workload_client PRIVATE Threads::Threads)
 
+add_executable(bench_order_book
+    bench/bench_order_book.cpp
+    src/order_book.cpp
+)
+target_include_directories(bench_order_book PRIVATE include)
+
+add_executable(bench_pipeline
+    bench/bench_pipeline.cpp
+    src/order_book.cpp
+    src/ring_buffer.cpp
+)
+target_include_directories(bench_pipeline PRIVATE include)
+target_link_libraries(bench_pipeline PRIVATE Threads::Threads)
+
+add_executable(bench_allocator bench/bench_allocator.cpp)
+target_include_directories(bench_allocator PRIVATE include)
+target_link_libraries(bench_allocator PRIVATE Threads::Threads)
+
+add_executable(bench_false_sharing bench/bench_false_sharing.cpp)
+target_include_directories(bench_false_sharing PRIVATE include)
+target_link_libraries(bench_false_sharing PRIVATE Threads::Threads)
+
 add_executable(slab_allocator_test tests/test_slab_allocator.cpp)
 target_include_directories(slab_allocator_test PRIVATE include)
 add_test(NAME slab_allocator_test COMMAND slab_allocator_test)

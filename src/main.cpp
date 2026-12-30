@@ -15,6 +15,7 @@
 #include <string>
 #include <thread>
 
+#include "affinity.hpp"
 #include "matching_engine.hpp"
 #include "network_layer.hpp"
 #include "order.hpp"
@@ -34,6 +35,9 @@ struct Options {
   std::string queue = "spsc";
   std::string book = "fast-slab";
   std::string net = "epoll";
+  std::string sched = "default";
+  int cpu_net = -1;
+  int cpu_engine = -1;
   bool exit_on_disconnect = false;
 };
 
@@ -60,8 +64,21 @@ template <class Queue, class Book> int runApp(const Options &opt) {
   CountingSink counting;
   std::uint64_t processed = 0;
 
+  std::atomic<bool> rt_failed{false};
+
   std::thread eng_thread([&] {
+    if (opt.sched == "pin" || opt.sched == "rt")
+      pinThisThread(opt.cpu_engine);
+    if (opt.sched == "rt" && !setRealtimeFifo(50)) {
+      std::fprintf(stderr,
+                   "SCHED_FIFO denied: need CAP_SYS_NICE or realtime rlimit\n");
+      rt_failed.store(true, std::memory_order_relaxed);
+      g_stop.store(true, std::memory_order_relaxed);
+      return;
+    }
+
     MatchingEngine<Book, CountingSink> engine(*book, counting);
+
     while (true) {
       Order o = queue->pop();
       if (o.id == 0)
@@ -72,15 +89,22 @@ template <class Queue, class Book> int runApp(const Options &opt) {
   });
 
   std::thread net_thread([&] {
+    if (opt.sched != "default" && opt.cpu_net >= 0)
+      pinThisThread(opt.cpu_net);
     server->run(g_stop);
     // Wake the engine after the network loop exits.
-    Order sentinel{};
-    sentinel.id = 0; // reserved shutdown sentinel
-    queue->push(sentinel);
+    if (!rt_failed.load(std::memory_order_relaxed)) {
+      Order sentinel{};
+      sentinel.id = 0; // reserved shutdown sentinel
+      queue->push(sentinel);
+    }
   });
 
   net_thread.join();
   eng_thread.join();
+
+  if (rt_failed.load(std::memory_order_relaxed))
+    return 2;
 
   const NetStats net = server->stats();
   std::printf(
@@ -115,11 +139,14 @@ template <class Queue> int runWithBook(const Options &opt) {
 static void usage(const char *argv0) {
   std::printf(
       "usage: %s [options]\n"
-      "  --port N                listen port (default 9000)\n"
-      "  --queue mutex|spsc           order queue (default spsc)\n"
-      "  --book v1|fast-slab|fast-heap (default fast-slab)\n"
-      "  --net epoll             network backend (default epoll)\n"
-      "  --exit-on-disconnect    stop after the last client disconnects\n",
+      "  --port N                      listen port (default 9000)\n"
+      "  --queue mutex|spsc            order queue (default spsc)\n"
+      "  --book v1|fast-slab|fast-heap order book (default fast-slab)\n"
+      "  --net epoll                   network backend (default epoll)\n"
+      "  --sched default|pin|rt        scheduling mode (default default)\n"
+      "  --cpu-engine N                engine core for pin/rt\n"
+      "  --cpu-net N                   network core when sched != default\n"
+      "  --exit-on-disconnect          stop after the last client disconnects\n",
       argv0);
 }
 
@@ -149,6 +176,15 @@ int main(int argc, char **argv) {
         opt.net = v;
     } else if (std::strcmp(a, "--exit-on-disconnect") == 0) {
       opt.exit_on_disconnect = true;
+    } else if (std::strcmp(a, "--sched") == 0) {
+      if (const char *v = next())
+        opt.sched = v;
+    } else if (std::strcmp(a, "--cpu-engine") == 0) {
+      if (const char *v = next())
+        opt.cpu_engine = std::atoi(v);
+    } else if (std::strcmp(a, "--cpu-net") == 0) {
+      if (const char *v = next())
+        opt.cpu_net = std::atoi(v);
     } else {
       std::fprintf(stderr, "unknown argument: %s\n", a);
       usage(argv[0]);
@@ -166,6 +202,16 @@ int main(int argc, char **argv) {
   }
   if (opt.net != "epoll") {
     std::fprintf(stderr, "unsupported --net: %s\n", opt.net.c_str());
+    return 1;
+  }
+
+  if (opt.sched != "default" && opt.sched != "pin" && opt.sched != "rt") {
+    std::fprintf(stderr, "unsupported --sched: %s\n", opt.sched.c_str());
+    return 1;
+  }
+  if (opt.sched != "default" && opt.cpu_engine < 0) {
+    std::fprintf(stderr, "--sched %s requires --cpu-engine\n",
+                 opt.sched.c_str());
     return 1;
   }
 

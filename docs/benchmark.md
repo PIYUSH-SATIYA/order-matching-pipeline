@@ -81,7 +81,7 @@ milliseconds before the pipeline acts.
 | `run_saturation.sh` | queue {spsc, mutex} × offered rates `50k, 100k, 200k, 400k, 800k, 1.6M, 3.2M, 6.4M, unthrottled`, fast-slab, pinned, epoll | 3 | find knee where queue stops absorbing: achieved rate, percentiles, `queue_full_waits`, `queue_empty_waits`, engine CPU% |
 | `run_components.sh` | `bench_order_book`, `bench_pipeline`, `bench_allocator`, `bench_false_sharing` | 9 | no-network floors: matching-only, queue+matching, allocator isolation, false-sharing cost |
 | `run_probe.sh` | `probe-ingest-epoll`, `probe-client-free`, `probe-net-pinned` | 3 | attribute residual tail to ingress/client scheduling/network-thread placement |
-| `run_workload.sh` + `workload_client` | profiles `uniform`, `clustered-book`, `market-like`, `burst`, `regime-switch`, `invalid-mix`; configurable runs/orders/rate/invalid/duplicate rates/seed | configurable | realistic arrival and book distributions beyond uniform random; writes under `results/workloads/`, never mixes into `results/raw/` |
+| `run_workloads.sh` + `run_workload.sh` + `workload_client` | `uniform`, `clustered-book`, `market-like`, `burst`, and `invalid-mix` (2% malformed, 2% duplicate); lower-level script also supports `regime-switch` and custom rates/seed | 3 | realistic arrival and book distributions beyond uniform random; writes under `results/workloads/`, never mixes into `results/raw/` |
 
 Saturation runs use `kind=saturation` and per-rate config labels so they stay out
 of the latency/throughput tables. Component and workload results live in separate
@@ -93,17 +93,27 @@ Prerequisites: Linux, C++20 compiler, CMake >= 3.16, pthreads, Python 3 standard
 library, `taskset`, a TTY. Benchmarks must be built **Release** (default) and must
 not run under sanitizers.
 
-Full chain (~16 minutes):
+Full chain (~16 minutes), core session plus profile workloads:
+
+```bash
+./scripts/run_full_benchmark.sh
+```
+
+It runs `run_session.sh` first and, only if every phase passes, runs
+`run_workloads.sh`, restoring the original power profile on exit. The core session
+runs env capture → matrix → allocator experiments → saturation → components →
+probes → `analyze.py` → `analyze_components.py`, with thermal telemetry and a
+transcript at `results/bench-session-<ts>.log`. Leave the machine idle and avoid
+graphical/heavy CPU load during the run. Previous raw data is preserved under
+`results/raw-prev-<ts>/`.
+
+Core session only (~13 minutes):
 
 ```bash
 ./scripts/run_session.sh
 ```
 
-It runs env capture → matrix → allocator experiments → saturation →
-components → probes → `analyze.py` → `analyze_components.py`, with thermal
-telemetry and a transcript at `results/bench-session-<ts>.log`. Leave the machine
-idle and avoid graphical/heavy CPU load during the run. Previous raw data is
-preserved under `results/raw-prev-<ts>/`.
+It leaves the power profile at `performance`; restore it when done.
 
 Useful environment overrides: `ME_LAT_RUNS` (10), `ME_LAT_ORDERS` (1010000),
 `ME_LAT_RATE` (200000), `ME_THR_RUNS` (5), `ME_THR_ORDERS` (2000000),
@@ -125,7 +135,17 @@ scripts/analyze.py
 scripts/analyze_components.py
 ```
 
-Profile workloads:
+Profile workloads (~2 minutes for 5 profiles × 3 runs):
+
+```bash
+./scripts/run_workloads.sh
+```
+
+It runs `uniform`, `clustered-book`, `market-like`, `burst`, and `invalid-mix`
+(2% malformed, 2% duplicate) with the standard fixed-rate configuration, preserving
+previous workload data under `results/workloads-prev-<ts>/`. `regime-switch` is
+still available through the client but currently shares the market-like generator,
+so it is not a separate point in the standard suite. For a single profile:
 
 ```bash
 scripts/run_workload.sh --profile market-like --runs 3 --orders 1010000 --rate 200000
@@ -146,6 +166,7 @@ Each workload run writes a manifest (seed/generator parameters), server
 | `results/plots/*.svg` | CDF and bar charts |
 | `results/components/`, `results/components-summary.md` | micro-benchmark outputs and analysis |
 | `results/workloads/` | profile-driven workload runs and combined analysis |
+| `results/workloads-prev-<ts>/` | previous workload data preserved by `run_workloads.sh` |
 | `docs/benchmark_report.md` | committed report compiled from the latest session |
 
 `results/` is ignored by git; fresh tables in the report are produced only from a

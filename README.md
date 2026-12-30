@@ -135,9 +135,17 @@ The benchmark suite compares:
 - **Workload profiles:** uniform, clustered-book, market-like, burst,
   regime-switch, and invalid-mix traffic.
 
-Run the whole measurement chain (environment capture, Release rebuild, matrix,
-experiments, saturation, components, probes, analysis, thermal telemetry; about 16
-minutes) from a TTY with a clean working tree and the machine left idle:
+Run the complete benchmark chain (core session + five profile workloads, three
+repetitions each; about 16 minutes) from a TTY with a clean working tree and the
+machine left idle; the original power profile is restored on exit:
+
+```bash
+./scripts/run_full_benchmark.sh
+```
+
+For the core session only (environment capture, Release rebuild, matrix,
+experiments, saturation, components, probes, analysis, thermal telemetry; about 13
+minutes):
 
 ```bash
 ./scripts/run_session.sh
@@ -157,10 +165,16 @@ scripts/analyze_components.py  # results/components-summary.md
 ```
 
 Profile-driven workloads write below `results/workloads/` and never mix rows into
-`results/raw/`:
+`results/raw/`. Run the standard five-profile, three-repetition suite:
 
 ```bash
-./scripts/run_workload.sh --profile market-like --runs 1 --orders 1010000 --rate 200000
+./scripts/run_workloads.sh
+```
+
+Or run one profile and combine results manually:
+
+```bash
+./scripts/run_workload.sh --profile market-like --runs 3 --orders 1010000 --rate 200000
 python3 scripts/analyze_workload.py --input results/workloads --recursive
 ```
 

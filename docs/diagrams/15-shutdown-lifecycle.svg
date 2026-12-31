@@ -8,7 +8,7 @@
 svg { background: #080e1a; user-select: text; -webkit-user-select: text; }
 text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 .bg { fill: #080e1a; }
-.grid-line { stroke: #12203a; stroke-width: 1; opacity: .5; }
+.grid-line { stroke: #12203a; stroke-width: 1; opacity: .5; pointer-events: none; }
 .header-eyebrow { fill: #5f7fa8; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
 .header-title { fill: #f1f6ff; font-size: 30px; font-weight: 720; letter-spacing: -.5px; }
 .header-sub { fill: #9fb3d2; font-size: 14px; }
@@ -80,16 +80,22 @@ a.node:hover .box { stroke-width: 2.6; }
 .fs-btn-text { fill: #9fc7f5; font-size: 12px; font-weight: 600; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .nav-text, .foot-note { user-select: none; -webkit-user-select: none; }
 .fs-exit { display: none; cursor: pointer; }
-.fs-exit .fs-bg { fill: #0e192c; stroke: #36517a; stroke-width: 1; opacity: .92; transition: fill .15s ease, stroke .15s ease; }
-.fs-exit:hover .fs-bg { fill: #16243d; stroke: #6ea8fe; }
-.fs-exit-text { fill: #b9d9ff; font-size: 10px; font-weight: 650; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.fs-zoom { display: none; }
+.fs-exit .fs-bg, .fs-zoom-btn .fs-bg { fill: #0e192c; stroke: #36517a; stroke-width: 1; opacity: .92; transition: fill .15s ease, stroke .15s ease; }
+.fs-exit:hover .fs-bg, .fs-zoom-btn:hover .fs-bg, .fs-zoom-btn:focus-visible .fs-bg { fill: #16243d; stroke: #6ea8fe; }
+.fs-exit-text, .fs-zoom-text { fill: #b9d9ff; font-size: 10px; font-weight: 650; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.fs-zoom-btn { cursor: pointer; }
+.fs-zoom-btn[data-action="in"] .fs-zoom-text, .fs-zoom-btn[data-action="out"] .fs-zoom-text { font-size: 14px; font-weight: 700; }
 .is-fullscreen .page-header, .is-fullscreen .page-footer, .is-fullscreen .inspector-wrap { display: none; }
-.is-fullscreen .fs-exit { display: inline; }
+.is-fullscreen .fs-exit, .is-fullscreen .fs-zoom { display: inline; }
+.is-fullscreen.is-zoomed .bg, .is-fullscreen.is-zoomed .panel { cursor: grab; }
+.is-fullscreen.is-panning, .is-fullscreen.is-panning * { cursor: grabbing !important; }
 </style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6a82a8"/></marker>
 <marker id="arrowOut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4cc9f0"/></marker>
 <marker id="arrowIn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f6c177"/></marker>
 <marker id="arrowFocus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#eef5ff"/></marker></defs>
+<g class="stage">
 <rect class="bg" x="0" y="0" width="1440" height="920"/>
 <g aria-hidden="true"><line class="grid-line" x1="40" y1="0" x2="40" y2="920"/>
 <line class="grid-line" x1="120" y1="0" x2="120" y2="920"/>
@@ -120,14 +126,6 @@ a.node:hover .box { stroke-width: 2.6; }
 <line class="grid-line" x1="0" y1="680" x2="1440" y2="680"/>
 <line class="grid-line" x1="0" y1="760" x2="1440" y2="760"/>
 <line class="grid-line" x1="0" y1="840" x2="1440" y2="840"/></g>
-<g class="page-header">
-<text class="header-eyebrow" x="32" y="25">ORDER MATCHING PIPELINE · DIAGRAM 15 · 16 OF 25</text>
-<text class="header-title" x="32" y="54">Shutdown lifecycle</text>
-<text class="header-sub" x="32" y="77">How a run ends cleanly: stop signal, sentinel wake-up, thread joins, then one written result</text>
-<a class="nav" href="index.html"><text class="nav-text" x="1276" y="32" text-anchor="end">Catalogue ↗</text></a>
-<g class="fs-btn" role="button" tabindex="0" aria-label="Toggle fullscreen"><rect class="fs-bg" x="1298" y="14" width="110" height="26" rx="13"/><text class="fs-btn-text" x="1353" y="31" text-anchor="middle">Fullscreen</text></g>
-<line x1="32" y1="94" x2="1408" y2="94" stroke="#1b2c48" stroke-width="1"/>
-</g>
 <g transform="translate(24,106)">
 <g class="panel-group">
 <rect class="panel" x="0" y="0" width="1024" height="704" rx="16"/>
@@ -179,14 +177,24 @@ a.node:hover .box { stroke-width: 2.6; }
 <text class="edge-label" x="512.0" y="549.8" text-anchor="middle">joined</text>
 </g>
 </g>
+</g>
+<g class="page-header">
+<text class="header-eyebrow" x="32" y="25">ORDER MATCHING PIPELINE · DIAGRAM 15 · 16 OF 25</text>
+<text class="header-title" x="32" y="54">Shutdown lifecycle</text>
+<text class="header-sub" x="32" y="77">How a run ends cleanly: stop signal, sentinel wake-up, thread joins, then one written result</text>
+<a class="nav" href="index.html"><text class="nav-text" x="1276" y="32" text-anchor="end">Catalogue ↗</text></a>
+<g class="fs-btn" role="button" tabindex="0" aria-label="Toggle fullscreen"><rect class="fs-bg" x="1298" y="14" width="110" height="26" rx="13"/><text class="fs-btn-text" x="1353" y="31" text-anchor="middle">Fullscreen</text></g>
+<line x1="32" y1="94" x2="1408" y2="94" stroke="#1b2c48" stroke-width="1"/>
+</g>
 <g class="inspector-wrap">
 <rect class="info-panel" x="1068" y="106" width="344" height="704" rx="16"/>
-<foreignObject x="1084" y="122" width="312" height="672"><div xmlns="http://www.w3.org/1999/xhtml" id="info-body" class="info-body"><h3>Explore the diagram</h3><span class="kind">Interactive map</span><p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p><h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p><h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p><div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. Use <b>Fullscreen</b> for a diagram-only view.</p></div></foreignObject>
+<foreignObject x="1084" y="122" width="312" height="672"><div xmlns="http://www.w3.org/1999/xhtml" id="info-body" class="info-body"><h3>Explore the diagram</h3><span class="kind">Interactive map</span><p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p><h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p><h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p><div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. In <b>Fullscreen</b>: scroll or use +/− to zoom, drag empty space to pan, Reset fits again.</p></div></foreignObject>
 </g>
-<g class="fs-exit" role="button" aria-label="Exit fullscreen"><rect class="fs-bg" x="964" y="80" width="96" height="22" rx="11"/><text class="fs-exit-text" x="1012" y="94.5" text-anchor="middle">Exit fullscreen</text></g>
+<g class="fs-zoom" role="group" aria-label="Zoom controls"><g class="fs-zoom-btn" data-action="out" role="button" tabindex="0" aria-label="Zoom out"><rect class="fs-bg" x="812" y="80" width="28" height="22" rx="11"/><text class="fs-zoom-text" x="826" y="95" text-anchor="middle">−</text></g><g class="fs-zoom-btn" data-action="reset" role="button" tabindex="0" aria-label="Reset zoom"><rect class="fs-bg" x="844" y="80" width="54" height="22" rx="11"/><text class="fs-zoom-text" x="871" y="94.5" text-anchor="middle">Reset</text></g><g class="fs-zoom-btn" data-action="in" role="button" tabindex="0" aria-label="Zoom in"><rect class="fs-bg" x="902" y="80" width="28" height="22" rx="11"/><text class="fs-zoom-text" x="916" y="95" text-anchor="middle">+</text></g></g>
+<g class="fs-exit" role="button" tabindex="0" aria-label="Exit fullscreen"><rect class="fs-bg" x="964" y="80" width="96" height="22" rx="11"/><text class="fs-exit-text" x="1012" y="94.5" text-anchor="middle">Exit fullscreen</text></g>
 <g class="page-footer">
 <line x1="32" y1="834" x2="1408" y2="834" stroke="#1b2c48" stroke-width="1"/>
-<text class="foot-note" x="32" y="854">Hover a node or edge to focus its neighbourhood · Shift + hover to pin · Esc clears · Drag to select text</text>
+<text class="foot-note" x="32" y="854">Hover to focus · Shift + hover pins · Esc clears · Drag to select text · Fullscreen: scroll to zoom, drag to pan</text>
 <text class="foot-note" x="1408" y="854" text-anchor="end">Self-contained SVG · works offline in a browser</text>
 <a class="nav" href="14-scheduling-and-affinity.svg"><text class="nav-text" x="32" y="882">← 14 · Scheduling &amp; affinity</text></a>
 <a class="nav" href="index.html"><text class="nav-text" x="720" y="882" text-anchor="middle">All diagrams</text></a>
@@ -206,7 +214,77 @@ a.node:hover .box { stroke-width: 2.6; }
   var pinned = null;
   var hover = null;
   var DEFAULT_VIEWBOX = "0 0 1440 920";
+  var FS_X = 0, FS_Y = 76, FS_W = 1072, FS_H = 764;
   var FULLSCREEN_VIEWBOX = "0 76 1072 764";
+  var MAX_ZOOM = 8;
+  var stage = document.querySelector(".stage");
+  var view = {s: 1, ox: 0, oy: 0};
+  var pan = null;
+
+  function isFullscreen() {
+    return root.classList.contains("is-fullscreen");
+  }
+  function clampView() {
+    view.s = Math.max(1, Math.min(MAX_ZOOM, view.s));
+    var minOx = FS_W * (1 - view.s);
+    var minOy = FS_H * (1 - view.s);
+    view.ox = Math.max(minOx, Math.min(0, view.ox));
+    view.oy = Math.max(minOy, Math.min(0, view.oy));
+  }
+  function applyView() {
+    clampView();
+    if (stage) {
+      if (view.s <= 1.0005 && Math.abs(view.ox) < 0.01 && Math.abs(view.oy) < 0.01) {
+        stage.removeAttribute("transform");
+      } else {
+        stage.setAttribute("transform",
+          "translate(" + FS_X + " " + FS_Y + ") translate(" +
+          view.ox.toFixed(2) + " " + view.oy.toFixed(2) + ") scale(" +
+          view.s.toFixed(5) + ") translate(" + (-FS_X) + " " + (-FS_Y) + ")");
+      }
+    }
+    root.classList.toggle("is-zoomed", isFullscreen() && view.s > 1.0005);
+  }
+  function resetView() {
+    view.s = 1;
+    view.ox = 0;
+    view.oy = 0;
+    pan = null;
+    root.classList.remove("is-panning");
+    applyView();
+  }
+  function clientToRoot(clientX, clientY) {
+    var ctm = root.getScreenCTM ? root.getScreenCTM() : null;
+    if (!ctm) return {x: clientX, y: clientY};
+    var pt = root.createSVGPoint ? root.createSVGPoint() : null;
+    if (pt) {
+      pt.x = clientX;
+      pt.y = clientY;
+      var out = pt.matrixTransform(ctm.inverse());
+      return {x: out.x, y: out.y};
+    }
+    return {x: clientX, y: clientY};
+  }
+  function zoomAtPoint(px, py, nextScale) {
+    var sNew = Math.max(1, Math.min(MAX_ZOOM, nextScale));
+    if (Math.abs(sNew - view.s) < 0.0001) return;
+    var dx = px - FS_X, dy = py - FS_Y;
+    var qx = (dx - view.ox) / view.s;
+    var qy = (dy - view.oy) / view.s;
+    view.ox = dx - sNew * qx;
+    view.oy = dy - sNew * qy;
+    view.s = sNew;
+    applyView();
+  }
+  function zoomBy(factor) {
+    zoomAtPoint(FS_X + FS_W / 2, FS_Y + FS_H / 2, view.s * factor);
+  }
+  function zoomAction(action) {
+    if (!isFullscreen()) return;
+    if (action === "reset") { resetView(); return; }
+    if (action === "in") zoomBy(1.4);
+    else if (action === "out") zoomBy(1 / 1.4);
+  }
 
   function escHtml(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -223,7 +301,7 @@ a.node:hover .box { stroke-width: 2.6; }
       '<p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p>' +
       '<h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p>' +
       '<h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p>' +
-      '<div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. Use <b>Fullscreen</b> for a diagram-only view.</p>';
+      '<div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. In <b>Fullscreen</b>: scroll or use +/− to zoom, drag empty space to pan, Reset fits again.</p>';
   }
   function clearClasses() {
     nodes.forEach(function (n) { n.classList.remove("hl", "focus", "peer"); });
@@ -371,6 +449,7 @@ a.node:hover .box { stroke-width: 2.6; }
   function setFullscreenUI(on) {
     root.classList.toggle("is-fullscreen", on);
     root.setAttribute("viewBox", on ? FULLSCREEN_VIEWBOX : DEFAULT_VIEWBOX);
+    resetView();
   }
   function exitFullscreenUI() {
     setFullscreenUI(false);
@@ -421,6 +500,76 @@ a.node:hover .box { stroke-width: 2.6; }
     }
   });
 
+  Array.prototype.forEach.call(document.querySelectorAll(".fs-zoom-btn"), function (btn) {
+    var action = btn.getAttribute("data-action");
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      zoomAction(action);
+    });
+    btn.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        zoomAction(action);
+      }
+    });
+  });
+
+  root.addEventListener("wheel", function (ev) {
+    if (!isFullscreen()) return;
+    if (ev.target && ev.target.closest && ev.target.closest(".fs-zoom,.fs-exit")) return;
+    ev.preventDefault();
+    var dy = ev.deltaY;
+    if (ev.deltaMode === 1) dy *= 16;
+    else if (ev.deltaMode === 2) dy *= FS_H;
+    var factor = Math.exp(-dy * 0.0015);
+    if (!isFinite(factor) || factor === 1) return;
+    var p = clientToRoot(ev.clientX, ev.clientY);
+    zoomAtPoint(p.x, p.y, view.s * factor);
+  }, {passive: false});
+
+  function isControlTarget(t) {
+    return !!(t && t.closest && t.closest(".fs-zoom,.fs-exit,.fs-btn"));
+  }
+  function canStartPan(ev) {
+    if (!isFullscreen() || view.s <= 1.0005) return false;
+    if (isControlTarget(ev.target)) return false;
+    if (ev.button === 1) return true;
+    if (ev.button !== 0) return false;
+    var t = ev.target;
+    if (!t) return false;
+    if (t.closest && t.closest(".node,.edge,a,text,.info-panel,.inspector-wrap")) return false;
+    return !!(t.classList && (t.classList.contains("bg") || t.classList.contains("panel") || t.classList.contains("panel-group")));
+  }
+  root.addEventListener("pointerdown", function (ev) {
+    if (!canStartPan(ev)) return;
+    ev.preventDefault();
+    var p = clientToRoot(ev.clientX, ev.clientY);
+    pan = {id: ev.pointerId, x: p.x, y: p.y, ox: view.ox, oy: view.oy};
+    root.classList.add("is-panning");
+    try { if (root.setPointerCapture) root.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  root.addEventListener("pointermove", function (ev) {
+    if (!pan || ev.pointerId !== pan.id) return;
+    ev.preventDefault();
+    var p = clientToRoot(ev.clientX, ev.clientY);
+    view.ox = pan.ox + (p.x - pan.x);
+    view.oy = pan.oy + (p.y - pan.y);
+    applyView();
+  });
+  function endPan(ev) {
+    if (!pan) return;
+    if (ev && ev.pointerId !== undefined && ev.pointerId !== pan.id) return;
+    var id = pan.id;
+    pan = null;
+    root.classList.remove("is-panning");
+    try { if (root.releasePointerCapture) root.releasePointerCapture(id); } catch (e) {}
+  }
+  root.addEventListener("pointerup", endPan);
+  root.addEventListener("pointercancel", endPan);
+  root.addEventListener("lostpointercapture", endPan);
+
   window.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" || ev.key === "Esc") {
       if (pinned) {
@@ -433,6 +582,18 @@ a.node:hover .box { stroke-width: 2.6; }
         hover = null;
         refresh();
       }
+      return;
+    }
+    if (!isFullscreen()) return;
+    if (ev.key === "+" || ev.key === "=") {
+      ev.preventDefault();
+      zoomAction("in");
+    } else if (ev.key === "-" || ev.key === "_") {
+      ev.preventDefault();
+      zoomAction("out");
+    } else if (ev.key === "0") {
+      ev.preventDefault();
+      zoomAction("reset");
     }
   });
   refresh();

@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 920" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="diagram-title diagram-desc" data-diagram="24-scope-and-limitations">
+<title id="diagram-title">Scope &amp; limitations</title>
+<desc id="diagram-desc">What the project covers, what it deliberately leaves out, and where the numbers stop being portable</desc>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+svg { background: #080e1a; user-select: text; -webkit-user-select: text; }
+text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.bg { fill: #080e1a; }
+.grid-line { stroke: #12203a; stroke-width: 1; opacity: .5; }
+.header-eyebrow { fill: #5f7fa8; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+.header-title { fill: #f1f6ff; font-size: 30px; font-weight: 720; letter-spacing: -.5px; }
+.header-sub { fill: #9fb3d2; font-size: 14px; }
+.panel { fill: #0e192c; stroke: #223553; stroke-width: 1.2; opacity: .94; }
+.panel-title { fill: #8aa6cd; font-size: 11.5px; font-weight: 700; letter-spacing: 1.3px; }
+.panel-sub { fill: #728cb0; font-size: 11.5px; }
+.note { fill: #93aacb; font-size: 12px; }
+.note-dim { fill: #6f88aa; font-size: 11.5px; }
+.note-strong { fill: #c9d8ef; font-size: 12px; font-weight: 600; }
+.node { cursor: default; outline: none; transition: opacity .16s ease; }
+.node .box { stroke-width: 1.7; transition: stroke-width .16s ease, filter .16s ease; }
+.node.neutral .box { fill: #16223a; stroke: #7089ae; }
+.node.net .box { fill: #0f2739; stroke: #4cc9f0; }
+.node.engine .box { fill: #102a29; stroke: #5dd39e; }
+.node.data .box { fill: #2b2519; stroke: #f6c177; }
+.node.mem .box { fill: #211c35; stroke: #b69cff; }
+.node.infra .box { fill: #14223e; stroke: #6ea8fe; }
+.node.risk .box { fill: #311d25; stroke: #f28b82; }
+.node-title { fill: #f2f7ff; font-size: 15.5px; font-weight: 660; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+.node-sub { fill: #b3c4de; font-size: 12px; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+a.node { text-decoration: none; cursor: pointer; }
+a.node:hover .box { stroke-width: 2.6; }
+.node.focus .box, .node.hl .box { stroke-width: 3; filter: drop-shadow(0 0 8px rgba(140, 195, 255, .45)); }
+.node.focus .box { filter: drop-shadow(0 0 12px rgba(225, 238, 255, .62)); }
+.node.peer .box { stroke-width: 2.3; filter: drop-shadow(0 0 6px rgba(140, 195, 255, .25)); }
+.edge { opacity: .86; transition: opacity .16s ease; }
+.edge-line { fill: none; stroke: #6a82a8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+.edge.dashed .edge-line { stroke-dasharray: 6 6; }
+.edge-label-bg { fill: #0b1527; stroke: #2f4568; stroke-width: 1; pointer-events: none; }
+.edge-label { fill: #c1d1e8; font-size: 11.2px; font-weight: 560; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+.edge.hl { opacity: 1; }
+.edge.hl .edge-line { stroke-width: 3.4; }
+.edge.hl.out .edge-line { stroke: #4cc9f0; }
+.edge.hl.in .edge-line { stroke: #f6c177; }
+.edge.hl.out .edge-label-bg { stroke: #4cc9f0; fill: #0c2739; }
+.edge.hl.in .edge-label-bg { stroke: #f6c177; fill: #2b2519; }
+.edge.hl .edge-label { fill: #ffffff; font-weight: 650; }
+.edge.hl.out .edge-line { marker-end: url(#arrowOut); }
+.edge.hl.in .edge-line { marker-end: url(#arrowIn); }
+.edge.focus .edge-line { stroke: #eef5ff; stroke-width: 4; marker-end: url(#arrowFocus); }
+.edge.focus .edge-label-bg { stroke: #eef5ff; }
+.has-focus .node:not(.hl) { opacity: .14; }
+.has-focus .edge:not(.hl) { opacity: .05; }
+.nav { text-decoration: none; cursor: pointer; }
+.nav-text { fill: #8eb6ea; font-size: 12.5px; font-weight: 560; }
+.nav:hover .nav-text { fill: #ffffff; }
+.foot-note { fill: #6b84a6; font-size: 11.5px; }
+.info-panel { fill: #0d182b; stroke: #2a4165; stroke-width: 1.2; }
+.info-body { user-select: text; -webkit-user-select: text; color: #dbe7fa; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 12.5px; line-height: 1.52; height: 100%; overflow: auto; padding: 4px 6px 8px 2px; scrollbar-width: thin; scrollbar-color: #36527a transparent; }
+.info-body h3 { margin: 0 0 7px; color: #f4f8ff; font-size: 18px; line-height: 1.25; font-weight: 700; }
+.info-body .kind { display: inline-block; margin-bottom: 11px; padding: 2px 8px; border: 1px solid #36517a; border-radius: 999px; color: #9fc7f5; font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.info-body .badge { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #f6c177; color: #2a1c05; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; }
+.info-body p { margin: 0 0 10px; color: #c6d5eb; }
+.info-body .muted { color: #8da3c3; }
+.info-body h4 { margin: 14px 0 6px; color: #8fb0da; font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+.info-body ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.info-body li { margin: 0 0 5px; color: #c9d8ee; }
+.info-body .arrow-out { color: #4cc9f0; font-weight: 700; margin-right: 5px; }
+.info-body .arrow-in { color: #f6c177; font-weight: 700; margin-right: 5px; }
+.info-body .neighbor-link { color: #b9d9ff; text-decoration: underline; text-decoration-color: #3e6699; cursor: pointer; }
+.info-body .neighbor-link:hover { color: #fff; }
+.info-body kbd { padding: 1px 5px; border: 1px solid #3b5378; border-radius: 4px; background: #13213a; color: #c8dbf5; font-size: 10.5px; }
+.info-body .divider { height: 1px; background: #223858; margin: 12px 0; }
+.info-body .hint { color: #7f98bb; font-size: 11px; }
+.fs-btn { cursor: pointer; }
+.fs-btn .fs-bg { fill: #0e192c; stroke: #2a4165; stroke-width: 1.2; transition: fill .15s ease, stroke .15s ease; }
+.fs-btn:hover .fs-bg, .fs-btn:focus-visible .fs-bg { fill: #16243d; stroke: #6ea8fe; }
+.fs-btn-text { fill: #9fc7f5; font-size: 12px; font-weight: 600; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.nav-text, .foot-note { user-select: none; -webkit-user-select: none; }
+.fs-exit { display: none; cursor: pointer; }
+.fs-exit .fs-bg { fill: #0e192c; stroke: #36517a; stroke-width: 1; opacity: .92; transition: fill .15s ease, stroke .15s ease; }
+.fs-exit:hover .fs-bg { fill: #16243d; stroke: #6ea8fe; }
+.fs-exit-text { fill: #b9d9ff; font-size: 10px; font-weight: 650; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.is-fullscreen .page-header, .is-fullscreen .page-footer, .is-fullscreen .inspector-wrap { display: none; }
+.is-fullscreen .fs-exit { display: inline; }
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6a82a8"/></marker>
+<marker id="arrowOut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4cc9f0"/></marker>
+<marker id="arrowIn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f6c177"/></marker>
+<marker id="arrowFocus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#eef5ff"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1440" height="920"/>
+<g aria-hidden="true"><line class="grid-line" x1="40" y1="0" x2="40" y2="920"/>
+<line class="grid-line" x1="120" y1="0" x2="120" y2="920"/>
+<line class="grid-line" x1="200" y1="0" x2="200" y2="920"/>
+<line class="grid-line" x1="280" y1="0" x2="280" y2="920"/>
+<line class="grid-line" x1="360" y1="0" x2="360" y2="920"/>
+<line class="grid-line" x1="440" y1="0" x2="440" y2="920"/>
+<line class="grid-line" x1="520" y1="0" x2="520" y2="920"/>
+<line class="grid-line" x1="600" y1="0" x2="600" y2="920"/>
+<line class="grid-line" x1="680" y1="0" x2="680" y2="920"/>
+<line class="grid-line" x1="760" y1="0" x2="760" y2="920"/>
+<line class="grid-line" x1="840" y1="0" x2="840" y2="920"/>
+<line class="grid-line" x1="920" y1="0" x2="920" y2="920"/>
+<line class="grid-line" x1="1000" y1="0" x2="1000" y2="920"/>
+<line class="grid-line" x1="1080" y1="0" x2="1080" y2="920"/>
+<line class="grid-line" x1="1160" y1="0" x2="1160" y2="920"/>
+<line class="grid-line" x1="1240" y1="0" x2="1240" y2="920"/>
+<line class="grid-line" x1="1320" y1="0" x2="1320" y2="920"/>
+<line class="grid-line" x1="1400" y1="0" x2="1400" y2="920"/>
+<line class="grid-line" x1="0" y1="40" x2="1440" y2="40"/>
+<line class="grid-line" x1="0" y1="120" x2="1440" y2="120"/>
+<line class="grid-line" x1="0" y1="200" x2="1440" y2="200"/>
+<line class="grid-line" x1="0" y1="280" x2="1440" y2="280"/>
+<line class="grid-line" x1="0" y1="360" x2="1440" y2="360"/>
+<line class="grid-line" x1="0" y1="440" x2="1440" y2="440"/>
+<line class="grid-line" x1="0" y1="520" x2="1440" y2="520"/>
+<line class="grid-line" x1="0" y1="600" x2="1440" y2="600"/>
+<line class="grid-line" x1="0" y1="680" x2="1440" y2="680"/>
+<line class="grid-line" x1="0" y1="760" x2="1440" y2="760"/>
+<line class="grid-line" x1="0" y1="840" x2="1440" y2="840"/></g>
+<g class="page-header">
+<text class="header-eyebrow" x="32" y="25">ORDER MATCHING PIPELINE · DIAGRAM 24 · 25 OF 25</text>
+<text class="header-title" x="32" y="54">Scope &amp; limitations</text>
+<text class="header-sub" x="32" y="77">What the project covers, what it deliberately leaves out, and where the numbers stop being portable</text>
+<a class="nav" href="index.html"><text class="nav-text" x="1276" y="32" text-anchor="end">Catalogue ↗</text></a>
+<g class="fs-btn" role="button" tabindex="0" aria-label="Toggle fullscreen"><rect class="fs-bg" x="1298" y="14" width="110" height="26" rx="13"/><text class="fs-btn-text" x="1353" y="31" text-anchor="middle">Fullscreen</text></g>
+<line x1="32" y1="94" x2="1408" y2="94" stroke="#1b2c48" stroke-width="1"/>
+</g>
+<g transform="translate(24,106)">
+<g class="panel-group">
+<rect class="panel" x="0" y="0" width="500" height="340" rx="16"/>
+<text class="panel-title" x="20" y="28">IN SCOPE</text>
+</g>
+<g class="panel-group">
+<rect class="panel" x="524" y="0" width="500" height="340" rx="16"/>
+<text class="panel-title" x="544" y="28">DELIBERATELY OUT OF SCOPE</text>
+</g>
+<g class="panel-group">
+<rect class="panel" x="0" y="358" width="1024" height="346" rx="16"/>
+<text class="panel-title" x="20" y="386">WHERE THE NUMBERS STOP · READ THE RESULT TABLES WITH THESE CAVEATS</text>
+</g>
+<text class="note-dim" x="20" y="690" text-anchor="start">Finishing the catalogue: return to map 01 to revisit any concern, or open System overview 00. Every diagram links to its neighbours and to the catalogue.</text>
+<g class="node engine" data-id="in1" data-title="New-order matching pipeline" data-detail="The project implements a TCP new-order gateway, a two-thread pipeline with a bounded queue, a price-time matching engine, and checksummed outputs for fixed seeded workloads." data-kind="matching / engine">
+<rect class="box" x="20" y="50" width="460" height="82" rx="13"/>
+<text class="node-title" x="250.0" y="78.5" text-anchor="middle">New-order matching pipeline</text>
+<text class="node-sub" x="250.0" y="98.5" text-anchor="middle">packed 40 B wire protocol</text>
+<text class="node-sub" x="250.0" y="115.5" text-anchor="middle">price-time matching, partial and full fills</text>
+</g>
+<g class="node data" data-id="in2" data-title="Two books, two queues, two schedulers" data-detail="The benchmark varies one mechanism at a time across queue (mutex, SPSC), book/allocator (V1, fast-heap, fast-slab), network (epoll) and scheduling (default, pin) while holding matching semantics fixed." data-kind="data / state">
+<rect class="box" x="20" y="148" width="460" height="82" rx="13"/>
+<text class="node-title" x="250.0" y="168.0" text-anchor="middle">Two books, two queues, two schedulers</text>
+<text class="node-sub" x="250.0" y="188.0" text-anchor="middle">V1 baseline vs bounded fast book</text>
+<text class="node-sub" x="250.0" y="205.0" text-anchor="middle">slab vs aligned heap; mutex vs SPSC</text>
+<text class="node-sub" x="250.0" y="222.0" text-anchor="middle">default vs pinned threads</text>
+</g>
+<g class="node data" data-id="in3" data-title="In-process measurement" data-detail="Measurement relies on same-host timestamps, optional ingest-age probes, getrusage(RUSAGE_THREAD), /proc/thread-self/schedstat, queue counters, NetStats and checksum totals." data-kind="data / state">
+<rect class="box" x="20" y="246" width="460" height="76" rx="13"/>
+<text class="node-title" x="250.0" y="271.5" text-anchor="middle">In-process measurement</text>
+<text class="node-sub" x="250.0" y="291.5" text-anchor="middle">t0/t1/t2 split · OS and queue counters</text>
+<text class="node-sub" x="250.0" y="308.5" text-anchor="middle">clean-run disclosure · checksums</text>
+</g>
+<g class="node risk" data-id="out1" data-title="New orders only on the wire" data-detail="The protocol carries new limit orders only. Cancel, modify, immediate-or-cancel, fill-or-kill and stop order types are not part of this pipeline, though OrderBook exposes cancel() for tests and maintenance." data-kind="guard / rejection">
+<rect class="box" x="544" y="50" width="460" height="82" rx="13"/>
+<text class="node-title" x="774.0" y="78.5" text-anchor="middle">New orders only on the wire</text>
+<text class="node-sub" x="774.0" y="98.5" text-anchor="middle">no cancel / modify / replace</text>
+<text class="node-sub" x="774.0" y="115.5" text-anchor="middle">no IOC / FOK / stop orders</text>
+</g>
+<g class="node risk" data-id="out2" data-title="Linux, single host, fixed seeds" data-detail="The server relies on Linux epoll, pthreads, getrusage and /proc; timestamps assume client and server share one host clock. There is no cross-host clock synchronisation or portability layer." data-kind="guard / rejection">
+<rect class="box" x="544" y="148" width="460" height="82" rx="13"/>
+<text class="node-title" x="774.0" y="176.5" text-anchor="middle">Linux, single host, fixed seeds</text>
+<text class="node-sub" x="774.0" y="196.5" text-anchor="middle">epoll + pthreads + /proc counters</text>
+<text class="node-sub" x="774.0" y="213.5" text-anchor="middle">same-host clocks only</text>
+</g>
+<g class="node risk" data-id="out3" data-title="Not a production trading system" data-detail="This is a measurement and engineering study, not a production venue: there is no persistence, replication, failover, authentication, pre-trade risk checking or market-data distribution." data-kind="guard / rejection">
+<rect class="box" x="544" y="246" width="460" height="76" rx="13"/>
+<text class="node-title" x="774.0" y="271.5" text-anchor="middle">Not a production trading system</text>
+<text class="node-sub" x="774.0" y="291.5" text-anchor="middle">no persistence or replication</text>
+<text class="node-sub" x="774.0" y="308.5" text-anchor="middle">no risk checks, auth, or recovery</text>
+</g>
+<g class="node data" data-id="lim_bounded" data-title="Fast book is bounded" data-detail="OrderBookFast requires prices inside its configured 65,536-price window and at most 1,048,576 resting orders. Orders outside either bound are rejected; V1 accepts any price for comparison." data-kind="data / state">
+<rect class="box" x="20" y="400" width="482" height="130" rx="13"/>
+<text class="node-title" x="261.0" y="452.5" text-anchor="middle">Fast book is bounded</text>
+<text class="node-sub" x="261.0" y="472.5" text-anchor="middle">price index window of 65,536 levels per side</text>
+<text class="node-sub" x="261.0" y="489.5" text-anchor="middle">max 1,048,576 resting orders; overflow rejected</text>
+</g>
+<g class="node risk" data-id="lim_host" data-title="Host-specific absolute values" data-detail="All latency and throughput numbers come from one desktop host session with SMT active and the performance profile applied. Absolute nanoseconds and M/s depend on that host; ratios and the shape of the tail travel better." data-kind="guard / rejection">
+<rect class="box" x="522" y="400" width="482" height="130" rx="13"/>
+<text class="node-title" x="763.0" y="452.5" text-anchor="middle">Host-specific absolute values</text>
+<text class="node-sub" x="763.0" y="472.5" text-anchor="middle">one desktop host with SMT and a governor</text>
+<text class="node-sub" x="763.0" y="489.5" text-anchor="middle">ratios and tail shape travel better</text>
+</g>
+<g class="node risk" data-id="lim_tools" data-title="Limited external tracing" data-detail="Kernel tracing tools were restricted in the benchmark environment, so mechanism attribution relies on in-process counters (queue waits, yields, run-queue wait, context switches, CPU time) rather than perf or strace." data-kind="guard / rejection">
+<rect class="box" x="20" y="544" width="482" height="130" rx="13"/>
+<text class="node-title" x="261.0" y="596.5" text-anchor="middle">Limited external tracing</text>
+<text class="node-sub" x="261.0" y="616.5" text-anchor="middle">perf_event_paranoid=2 blocked perf/strace</text>
+<text class="node-sub" x="261.0" y="633.5" text-anchor="middle">evidence from in-process counters</text>
+</g>
+<g class="node data" data-id="lim_split" data-title="Arrival vs service not independent" data-detail="The t1 - t0 arrival span covers client send pacing, loopback TCP, epoll wake-up and parsing. It reflects the whole ingress path, not just the engine; the clean-run probe helps separate host contention from pipeline work." data-kind="data / state">
+<rect class="box" x="522" y="544" width="482" height="130" rx="13"/>
+<text class="node-title" x="763.0" y="596.5" text-anchor="middle">Arrival vs service not independent</text>
+<text class="node-sub" x="763.0" y="616.5" text-anchor="middle">arrival spans client, loopback and epoll</text>
+<text class="node-sub" x="763.0" y="633.5" text-anchor="middle">a busy ingress path inflates arrival</text>
+</g>
+</g>
+<g class="inspector-wrap">
+<rect class="info-panel" x="1068" y="106" width="344" height="704" rx="16"/>
+<foreignObject x="1084" y="122" width="312" height="672"><div xmlns="http://www.w3.org/1999/xhtml" id="info-body" class="info-body"><h3>Explore the diagram</h3><span class="kind">Interactive map</span><p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p><h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p><h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p><div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. Use <b>Fullscreen</b> for a diagram-only view.</p></div></foreignObject>
+</g>
+<g class="fs-exit" role="button" aria-label="Exit fullscreen"><rect class="fs-bg" x="964" y="80" width="96" height="22" rx="11"/><text class="fs-exit-text" x="1012" y="94.5" text-anchor="middle">Exit fullscreen</text></g>
+<g class="page-footer">
+<line x1="32" y1="834" x2="1408" y2="834" stroke="#1b2c48" stroke-width="1"/>
+<text class="foot-note" x="32" y="854">Hover a node or edge to focus its neighbourhood · Shift + hover to pin · Esc clears · Drag to select text</text>
+<text class="foot-note" x="1408" y="854" text-anchor="end">Self-contained SVG · works offline in a browser</text>
+<a class="nav" href="23-design-alternatives.svg"><text class="nav-text" x="32" y="882">← 23 · Design alternatives</text></a>
+<a class="nav" href="index.html"><text class="nav-text" x="720" y="882" text-anchor="middle">All diagrams</text></a>
+</g>
+<script><![CDATA[
+
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var nodes = Array.prototype.slice.call(document.querySelectorAll(".node[data-id]"));
+  var edges = Array.prototype.slice.call(document.querySelectorAll("g.edge[data-from][data-to]"));
+  var infoBody = document.getElementById("info-body");
+  if (!infoBody) return;
+  var nodeById = {};
+  nodes.forEach(function (n) { nodeById[n.getAttribute("data-id")] = n; });
+  var pinned = null;
+  var hover = null;
+  var DEFAULT_VIEWBOX = "0 0 1440 920";
+  var FULLSCREEN_VIEWBOX = "0 76 1072 764";
+
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  function sameFocus(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    if (a.type === "node") return a.id === b.id;
+    return a.from === b.from && a.to === b.to && a.index === b.index;
+  }
+  function defaultInfo() {
+    return '<h3>Explore the diagram</h3><span class="kind">Interactive map</span>' +
+      '<p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p>' +
+      '<h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p>' +
+      '<h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p>' +
+      '<div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. Use <b>Fullscreen</b> for a diagram-only view.</p>';
+  }
+  function clearClasses() {
+    nodes.forEach(function (n) { n.classList.remove("hl", "focus", "peer"); });
+    edges.forEach(function (e) { e.classList.remove("hl", "focus", "out", "in"); });
+  }
+  function neighborLink(id) {
+    var n = nodeById[id];
+    return n ? '<span class="neighbor-link" data-goto="' + escHtml(id) + '">' + escHtml(n.getAttribute("data-title")) + '</span>' : escHtml(id);
+  }
+  function nodeInfo(focus) {
+    var node = nodeById[focus.id];
+    if (!node) return defaultInfo();
+    var id = focus.id;
+    var title = node.getAttribute("data-title") || id;
+    var detail = node.getAttribute("data-detail") || "";
+    var kind = node.getAttribute("data-kind") || "component";
+    var outEdges = edges.filter(function (e) { return e.getAttribute("data-from") === id; });
+    var inEdges = edges.filter(function (e) { return e.getAttribute("data-to") === id; });
+    var html = '<h3>' + escHtml(title) + (pinned ? ' <span class="badge">Pinned</span>' : '') + '</h3>' +
+      '<span class="kind">' + escHtml(kind) + '</span><p>' + escHtml(detail) + '</p>';
+    if (!outEdges.length && !inEdges.length) {
+      html += '<p class="muted">No linked neighbours on this diagram.</p>';
+    } else {
+      if (outEdges.length) {
+        html += '<h4>Outgoing · ' + outEdges.length + '</h4><ul>';
+        outEdges.forEach(function (e) {
+          var label = e.getAttribute("data-label") || "flow";
+          html += '<li><span class="arrow-out">→</span>' + neighborLink(e.getAttribute("data-to")) +
+            (label !== "flow" ? ' <span class="muted">· ' + escHtml(label) + '</span>' : '') + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (inEdges.length) {
+        html += '<h4>Incoming · ' + inEdges.length + '</h4><ul>';
+        inEdges.forEach(function (e) {
+          var label = e.getAttribute("data-label") || "flow";
+          html += '<li><span class="arrow-in">←</span>' + neighborLink(e.getAttribute("data-from")) +
+            (label !== "flow" ? ' <span class="muted">· ' + escHtml(label) + '</span>' : '') + '</li>';
+        });
+        html += '</ul>';
+      }
+    }
+    html += '<div class="divider"></div><p class="hint">Click a neighbour name to pin it. <kbd>Esc</kbd> clears the pin. Drag to select text.</p>';
+    return html;
+  }
+  function edgeInfo(focus) {
+    var edge = edges[focus.index];
+    var from = nodeById[focus.from];
+    var to = nodeById[focus.to];
+    var ft = from ? from.getAttribute("data-title") : focus.from;
+    var tt = to ? to.getAttribute("data-title") : focus.to;
+    var label = edge ? (edge.getAttribute("data-label") || "flow") : "flow";
+    var detail = edge ? (edge.getAttribute("data-detail") || "") : "";
+    return '<h3>' + escHtml(ft) + ' → ' + escHtml(tt) + (pinned ? ' <span class="badge">Pinned</span>' : '') + '</h3>' +
+      '<span class="kind">Connection · ' + escHtml(label) + '</span><p>' + escHtml(detail) + '</p>' +
+      '<h4>Endpoints</h4><ul>' +
+      '<li><span class="arrow-out">→</span>' + neighborLink(focus.from) + ' <span class="muted">(source)</span></li>' +
+      '<li><span class="arrow-in">←</span>' + neighborLink(focus.to) + ' <span class="muted">(target)</span></li></ul>' +
+      '<div class="divider"></div><p class="hint">The source and target nodes stay outlined while this connection is isolated. <kbd>Esc</kbd> clears.</p>';
+  }
+  function refresh() {
+    clearClasses();
+    var focus = pinned || hover;
+    root.classList.toggle("has-focus", !!focus);
+    if (!focus) {
+      infoBody.innerHTML = defaultInfo();
+      return;
+    }
+    if (focus.type === "node") {
+      var node = nodeById[focus.id];
+      if (!node) { infoBody.innerHTML = defaultInfo(); return; }
+      node.classList.add("focus", "hl");
+      edges.forEach(function (e) {
+        var isOut = e.getAttribute("data-from") === focus.id;
+        var isIn = e.getAttribute("data-to") === focus.id;
+        if (!isOut && !isIn) return;
+        e.classList.add("hl");
+        if (isOut) e.classList.add("out");
+        if (isIn) e.classList.add("in");
+        var peerId = isOut ? e.getAttribute("data-to") : e.getAttribute("data-from");
+        var peer = nodeById[peerId];
+        if (peer) peer.classList.add("hl", "peer");
+      });
+      infoBody.innerHTML = nodeInfo(focus);
+    } else {
+      var edge = edges[focus.index];
+      var fromNode = nodeById[focus.from];
+      var toNode = nodeById[focus.to];
+      if (edge) edge.classList.add("focus", "hl");
+      if (fromNode) fromNode.classList.add("hl");
+      if (toNode) toNode.classList.add("hl");
+      infoBody.innerHTML = edgeInfo(focus);
+    }
+    infoBody.scrollTop = 0;
+  }
+  function togglePin(focus) {
+    if (sameFocus(pinned, focus)) pinned = null;
+    else pinned = focus;
+    hover = null;
+    refresh();
+  }
+  function makeNodeFocus(id) { return {type: "node", id: id}; }
+  function makeEdgeFocus(index) {
+    var e = edges[index];
+    return {type: "edge", from: e.getAttribute("data-from"), to: e.getAttribute("data-to"), index: index};
+  }
+  function bindNode(node, id) {
+    node.addEventListener("pointerenter", function (ev) {
+      if (ev.shiftKey) { togglePin(makeNodeFocus(id)); return; }
+      if (pinned) return;
+      hover = makeNodeFocus(id);
+      refresh();
+    });
+    node.addEventListener("pointerleave", function () {
+      if (hover && hover.type === "node" && hover.id === id) {
+        hover = null;
+        refresh();
+      }
+    });
+  }
+  function bindEdge(edge, index) {
+    edge.addEventListener("pointerenter", function (ev) {
+      if (ev.shiftKey) { togglePin(makeEdgeFocus(index)); return; }
+      if (pinned) return;
+      hover = makeEdgeFocus(index);
+      refresh();
+    });
+    edge.addEventListener("pointerleave", function () {
+      if (hover && hover.type === "edge" && hover.index === index) {
+        hover = null;
+        refresh();
+      }
+    });
+  }
+  nodes.forEach(function (n) { bindNode(n, n.getAttribute("data-id")); });
+  edges.forEach(function (e, i) { bindEdge(e, i); });
+  infoBody.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("[data-goto]") : null;
+    ev.stopPropagation();
+    if (!target) return;
+    ev.preventDefault();
+    togglePin(makeNodeFocus(target.getAttribute("data-goto")));
+  });
+
+  function setFullscreenUI(on) {
+    root.classList.toggle("is-fullscreen", on);
+    root.setAttribute("viewBox", on ? FULLSCREEN_VIEWBOX : DEFAULT_VIEWBOX);
+  }
+  function exitFullscreenUI() {
+    setFullscreenUI(false);
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        var p = document.exitFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  function toggleFullscreen() {
+    if (root.classList.contains("is-fullscreen")) { exitFullscreenUI(); return; }
+    setFullscreenUI(true);
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try {
+        var p = req.call(el);
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  var fsBtn = document.querySelector(".fs-btn");
+  if (fsBtn) {
+    fsBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleFullscreen();
+    });
+    fsBtn.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        toggleFullscreen();
+      }
+    });
+  }
+  var fsExit = document.querySelector(".fs-exit");
+  if (fsExit) {
+    fsExit.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      exitFullscreenUI();
+    });
+  }
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && root.classList.contains("is-fullscreen")) {
+      setFullscreenUI(false);
+    }
+  });
+
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" || ev.key === "Esc") {
+      if (pinned) {
+        pinned = null;
+        hover = null;
+        refresh();
+      } else if (root.classList.contains("is-fullscreen")) {
+        exitFullscreenUI();
+      } else if (hover) {
+        hover = null;
+        refresh();
+      }
+    }
+  });
+  refresh();
+})();
+
+]]></script>
+</svg>

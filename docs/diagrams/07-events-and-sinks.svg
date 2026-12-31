@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 920" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="diagram-title diagram-desc" data-diagram="07-events-and-sinks">
+<title id="diagram-title">Events &amp; sinks</title>
+<desc id="diagram-desc">What the engine emits, how templated sinks consume it, and how checksums stay comparable across configs</desc>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+svg { background: #080e1a; user-select: text; -webkit-user-select: text; }
+text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.bg { fill: #080e1a; }
+.grid-line { stroke: #12203a; stroke-width: 1; opacity: .5; }
+.header-eyebrow { fill: #5f7fa8; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+.header-title { fill: #f1f6ff; font-size: 30px; font-weight: 720; letter-spacing: -.5px; }
+.header-sub { fill: #9fb3d2; font-size: 14px; }
+.panel { fill: #0e192c; stroke: #223553; stroke-width: 1.2; opacity: .94; }
+.panel-title { fill: #8aa6cd; font-size: 11.5px; font-weight: 700; letter-spacing: 1.3px; }
+.panel-sub { fill: #728cb0; font-size: 11.5px; }
+.note { fill: #93aacb; font-size: 12px; }
+.note-dim { fill: #6f88aa; font-size: 11.5px; }
+.note-strong { fill: #c9d8ef; font-size: 12px; font-weight: 600; }
+.node { cursor: default; outline: none; transition: opacity .16s ease; }
+.node .box { stroke-width: 1.7; transition: stroke-width .16s ease, filter .16s ease; }
+.node.neutral .box { fill: #16223a; stroke: #7089ae; }
+.node.net .box { fill: #0f2739; stroke: #4cc9f0; }
+.node.engine .box { fill: #102a29; stroke: #5dd39e; }
+.node.data .box { fill: #2b2519; stroke: #f6c177; }
+.node.mem .box { fill: #211c35; stroke: #b69cff; }
+.node.infra .box { fill: #14223e; stroke: #6ea8fe; }
+.node.risk .box { fill: #311d25; stroke: #f28b82; }
+.node-title { fill: #f2f7ff; font-size: 15.5px; font-weight: 660; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+.node-sub { fill: #b3c4de; font-size: 12px; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+a.node { text-decoration: none; cursor: pointer; }
+a.node:hover .box { stroke-width: 2.6; }
+.node.focus .box, .node.hl .box { stroke-width: 3; filter: drop-shadow(0 0 8px rgba(140, 195, 255, .45)); }
+.node.focus .box { filter: drop-shadow(0 0 12px rgba(225, 238, 255, .62)); }
+.node.peer .box { stroke-width: 2.3; filter: drop-shadow(0 0 6px rgba(140, 195, 255, .25)); }
+.edge { opacity: .86; transition: opacity .16s ease; }
+.edge-line { fill: none; stroke: #6a82a8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+.edge.dashed .edge-line { stroke-dasharray: 6 6; }
+.edge-label-bg { fill: #0b1527; stroke: #2f4568; stroke-width: 1; pointer-events: none; }
+.edge-label { fill: #c1d1e8; font-size: 11.2px; font-weight: 560; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+.edge.hl { opacity: 1; }
+.edge.hl .edge-line { stroke-width: 3.4; }
+.edge.hl.out .edge-line { stroke: #4cc9f0; }
+.edge.hl.in .edge-line { stroke: #f6c177; }
+.edge.hl.out .edge-label-bg { stroke: #4cc9f0; fill: #0c2739; }
+.edge.hl.in .edge-label-bg { stroke: #f6c177; fill: #2b2519; }
+.edge.hl .edge-label { fill: #ffffff; font-weight: 650; }
+.edge.hl.out .edge-line { marker-end: url(#arrowOut); }
+.edge.hl.in .edge-line { marker-end: url(#arrowIn); }
+.edge.focus .edge-line { stroke: #eef5ff; stroke-width: 4; marker-end: url(#arrowFocus); }
+.edge.focus .edge-label-bg { stroke: #eef5ff; }
+.has-focus .node:not(.hl) { opacity: .14; }
+.has-focus .edge:not(.hl) { opacity: .05; }
+.nav { text-decoration: none; cursor: pointer; }
+.nav-text { fill: #8eb6ea; font-size: 12.5px; font-weight: 560; }
+.nav:hover .nav-text { fill: #ffffff; }
+.foot-note { fill: #6b84a6; font-size: 11.5px; }
+.info-panel { fill: #0d182b; stroke: #2a4165; stroke-width: 1.2; }
+.info-body { user-select: text; -webkit-user-select: text; color: #dbe7fa; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 12.5px; line-height: 1.52; height: 100%; overflow: auto; padding: 4px 6px 8px 2px; scrollbar-width: thin; scrollbar-color: #36527a transparent; }
+.info-body h3 { margin: 0 0 7px; color: #f4f8ff; font-size: 18px; line-height: 1.25; font-weight: 700; }
+.info-body .kind { display: inline-block; margin-bottom: 11px; padding: 2px 8px; border: 1px solid #36517a; border-radius: 999px; color: #9fc7f5; font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.info-body .badge { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #f6c177; color: #2a1c05; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; }
+.info-body p { margin: 0 0 10px; color: #c6d5eb; }
+.info-body .muted { color: #8da3c3; }
+.info-body h4 { margin: 14px 0 6px; color: #8fb0da; font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+.info-body ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.info-body li { margin: 0 0 5px; color: #c9d8ee; }
+.info-body .arrow-out { color: #4cc9f0; font-weight: 700; margin-right: 5px; }
+.info-body .arrow-in { color: #f6c177; font-weight: 700; margin-right: 5px; }
+.info-body .neighbor-link { color: #b9d9ff; text-decoration: underline; text-decoration-color: #3e6699; cursor: pointer; }
+.info-body .neighbor-link:hover { color: #fff; }
+.info-body kbd { padding: 1px 5px; border: 1px solid #3b5378; border-radius: 4px; background: #13213a; color: #c8dbf5; font-size: 10.5px; }
+.info-body .divider { height: 1px; background: #223858; margin: 12px 0; }
+.info-body .hint { color: #7f98bb; font-size: 11px; }
+.fs-btn { cursor: pointer; }
+.fs-btn .fs-bg { fill: #0e192c; stroke: #2a4165; stroke-width: 1.2; transition: fill .15s ease, stroke .15s ease; }
+.fs-btn:hover .fs-bg, .fs-btn:focus-visible .fs-bg { fill: #16243d; stroke: #6ea8fe; }
+.fs-btn-text { fill: #9fc7f5; font-size: 12px; font-weight: 600; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.nav-text, .foot-note { user-select: none; -webkit-user-select: none; }
+.fs-exit { display: none; cursor: pointer; }
+.fs-exit .fs-bg { fill: #0e192c; stroke: #36517a; stroke-width: 1; opacity: .92; transition: fill .15s ease, stroke .15s ease; }
+.fs-exit:hover .fs-bg { fill: #16243d; stroke: #6ea8fe; }
+.fs-exit-text { fill: #b9d9ff; font-size: 10px; font-weight: 650; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.is-fullscreen .page-header, .is-fullscreen .page-footer, .is-fullscreen .inspector-wrap { display: none; }
+.is-fullscreen .fs-exit { display: inline; }
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6a82a8"/></marker>
+<marker id="arrowOut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4cc9f0"/></marker>
+<marker id="arrowIn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f6c177"/></marker>
+<marker id="arrowFocus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#eef5ff"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1440" height="920"/>
+<g aria-hidden="true"><line class="grid-line" x1="40" y1="0" x2="40" y2="920"/>
+<line class="grid-line" x1="120" y1="0" x2="120" y2="920"/>
+<line class="grid-line" x1="200" y1="0" x2="200" y2="920"/>
+<line class="grid-line" x1="280" y1="0" x2="280" y2="920"/>
+<line class="grid-line" x1="360" y1="0" x2="360" y2="920"/>
+<line class="grid-line" x1="440" y1="0" x2="440" y2="920"/>
+<line class="grid-line" x1="520" y1="0" x2="520" y2="920"/>
+<line class="grid-line" x1="600" y1="0" x2="600" y2="920"/>
+<line class="grid-line" x1="680" y1="0" x2="680" y2="920"/>
+<line class="grid-line" x1="760" y1="0" x2="760" y2="920"/>
+<line class="grid-line" x1="840" y1="0" x2="840" y2="920"/>
+<line class="grid-line" x1="920" y1="0" x2="920" y2="920"/>
+<line class="grid-line" x1="1000" y1="0" x2="1000" y2="920"/>
+<line class="grid-line" x1="1080" y1="0" x2="1080" y2="920"/>
+<line class="grid-line" x1="1160" y1="0" x2="1160" y2="920"/>
+<line class="grid-line" x1="1240" y1="0" x2="1240" y2="920"/>
+<line class="grid-line" x1="1320" y1="0" x2="1320" y2="920"/>
+<line class="grid-line" x1="1400" y1="0" x2="1400" y2="920"/>
+<line class="grid-line" x1="0" y1="40" x2="1440" y2="40"/>
+<line class="grid-line" x1="0" y1="120" x2="1440" y2="120"/>
+<line class="grid-line" x1="0" y1="200" x2="1440" y2="200"/>
+<line class="grid-line" x1="0" y1="280" x2="1440" y2="280"/>
+<line class="grid-line" x1="0" y1="360" x2="1440" y2="360"/>
+<line class="grid-line" x1="0" y1="440" x2="1440" y2="440"/>
+<line class="grid-line" x1="0" y1="520" x2="1440" y2="520"/>
+<line class="grid-line" x1="0" y1="600" x2="1440" y2="600"/>
+<line class="grid-line" x1="0" y1="680" x2="1440" y2="680"/>
+<line class="grid-line" x1="0" y1="760" x2="1440" y2="760"/>
+<line class="grid-line" x1="0" y1="840" x2="1440" y2="840"/></g>
+<g class="page-header">
+<text class="header-eyebrow" x="32" y="25">ORDER MATCHING PIPELINE · DIAGRAM 07 · 8 OF 25</text>
+<text class="header-title" x="32" y="54">Events &amp; sinks</text>
+<text class="header-sub" x="32" y="77">What the engine emits, how templated sinks consume it, and how checksums stay comparable across configs</text>
+<a class="nav" href="index.html"><text class="nav-text" x="1276" y="32" text-anchor="end">Catalogue ↗</text></a>
+<g class="fs-btn" role="button" tabindex="0" aria-label="Toggle fullscreen"><rect class="fs-bg" x="1298" y="14" width="110" height="26" rx="13"/><text class="fs-btn-text" x="1353" y="31" text-anchor="middle">Fullscreen</text></g>
+<line x1="32" y1="94" x2="1408" y2="94" stroke="#1b2c48" stroke-width="1"/>
+</g>
+<g transform="translate(24,106)">
+<g class="panel-group">
+<rect class="panel" x="0" y="0" width="324" height="704" rx="16"/>
+<text class="panel-title" x="20" y="28">ENGINE OUTPUTS</text>
+</g>
+<g class="panel-group">
+<rect class="panel" x="348" y="0" width="676" height="704" rx="16"/>
+<text class="panel-title" x="368" y="28">SINKS · TEMPLATED INTERFACE · NO VIRTUAL CALLS ON THE HOT PATH</text>
+</g>
+<text class="note-dim" x="18" y="660" text-anchor="start">same timestamp per order</text>
+<text class="note-dim" x="18" y="680" text-anchor="start">emitted inside process()</text>
+<g class="node data" data-id="event" data-title="EngineEvent" data-detail="EngineEvent carries what happened, when, to which order/trade and at what price/quantity. Every event for one incoming order uses that order&#x27;s single timestamp." data-kind="data / state">
+<rect class="box" x="18" y="84" width="288" height="120" rx="13"/>
+<text class="node-title" x="162.0" y="123.0" text-anchor="middle">EngineEvent</text>
+<text class="node-sub" x="162.0" y="143.0" text-anchor="middle">type · timestamp</text>
+<text class="node-sub" x="162.0" y="160.0" text-anchor="middle">order_id · trade_id</text>
+<text class="node-sub" x="162.0" y="177.0" text-anchor="middle">quantity · price</text>
+</g>
+<g class="node data" data-id="trade" data-title="Trade" data-detail="Trade records an actual execution passed to Sink::onTrade. Trade price is the resting order&#x27;s price; quantity is min(incoming quantity, resting quantity)." data-kind="data / state">
+<rect class="box" x="18" y="246" width="288" height="120" rx="13"/>
+<text class="node-title" x="162.0" y="285.0" text-anchor="middle">Trade</text>
+<text class="node-sub" x="162.0" y="305.0" text-anchor="middle">trade id (starts at 1)</text>
+<text class="node-sub" x="162.0" y="322.0" text-anchor="middle">buy_order_id · sell_order_id</text>
+<text class="node-sub" x="162.0" y="339.0" text-anchor="middle">price · quantity · execution_time</text>
+</g>
+<g class="node data" data-id="types" data-title="EventType values" data-detail="Five event types cover acceptance, rejection before book change or on rest failure, each execution, and partial/full fills for both resting and incoming orders." data-kind="data / state">
+<rect class="box" x="18" y="420" width="288" height="204" rx="13"/>
+<text class="node-title" x="162.0" y="484.0" text-anchor="middle">EventType values</text>
+<text class="node-sub" x="162.0" y="504.0" text-anchor="middle">OrderAccepted</text>
+<text class="node-sub" x="162.0" y="521.0" text-anchor="middle">OrderRejected</text>
+<text class="node-sub" x="162.0" y="538.0" text-anchor="middle">TradeExecuted</text>
+<text class="node-sub" x="162.0" y="555.0" text-anchor="middle">OrderPartiallyFilled</text>
+<text class="node-sub" x="162.0" y="572.0" text-anchor="middle">OrderFullyFilled</text>
+</g>
+<g class="node engine" data-id="iface" data-title="Sink concept" data-detail="MatchingEngine is templated on Book and Sink, so these calls resolve at compile time. Both books implement the same interface; sinks are swapped without changing matching code." data-kind="matching / engine">
+<rect class="box" x="420" y="80" width="560" height="96" rx="13"/>
+<text class="node-title" x="700.0" y="115.5" text-anchor="middle">Sink concept</text>
+<text class="node-sub" x="700.0" y="135.5" text-anchor="middle">onEvent(const EngineEvent&amp;)</text>
+<text class="node-sub" x="700.0" y="152.5" text-anchor="middle">onTrade(const Trade&amp;)</text>
+</g>
+<g class="node data" data-id="counting" data-title="CountingSink" data-detail="Always active. Counts events and trades, accumulates traded_quantity and traded_notional = sum(price * quantity). Those totals become the determinism checksums written to every stats CSV row." data-kind="data / state">
+<rect class="box" x="370" y="250" width="290" height="148" rx="13"/>
+<text class="node-title" x="515.0" y="294.5" text-anchor="middle">CountingSink</text>
+<text class="node-sub" x="515.0" y="314.5" text-anchor="middle">accepted · rejected</text>
+<text class="node-sub" x="515.0" y="331.5" text-anchor="middle">trade events · fills</text>
+<text class="node-sub" x="515.0" y="348.5" text-anchor="middle">trades · traded_quantity</text>
+<text class="node-sub" x="515.0" y="365.5" text-anchor="middle">traded_notional checksum</text>
+</g>
+<g class="node engine" data-id="tee" data-title="TeeSink&lt;A, B&gt;" data-detail="TeeSink forwards each call to two sinks. The server instantiates TeeSink&lt;CountingSink, EventManagerSink&gt; only when --log is requested; measured runs skip it." data-kind="matching / engine">
+<rect class="box" x="700" y="250" width="290" height="148" rx="13"/>
+<text class="node-title" x="845.0" y="303.0" text-anchor="middle">TeeSink&lt;A, B&gt;</text>
+<text class="node-sub" x="845.0" y="323.0" text-anchor="middle">fans out to two sinks</text>
+<text class="node-sub" x="845.0" y="340.0" text-anchor="middle">CountingSink + EventManager</text>
+<text class="node-sub" x="845.0" y="357.0" text-anchor="middle">wired only with --log</text>
+</g>
+<g class="node neutral" data-id="measured" data-title="Measured run path" data-detail="No-log measured runs call CountingSink directly. The optional logging stack is absent from the hot path so its indirection cannot bias timings." data-kind="component">
+<rect class="box" x="370" y="492" width="290" height="132" rx="13"/>
+<text class="node-title" x="515.0" y="537.0" text-anchor="middle">Measured run path</text>
+<text class="node-sub" x="515.0" y="557.0" text-anchor="middle">CountingSink alone</text>
+<text class="node-sub" x="515.0" y="574.0" text-anchor="middle">no logging indirection</text>
+<text class="node-sub" x="515.0" y="591.0" text-anchor="middle">clean timing</text>
+</g>
+<g class="node neutral" data-id="log" data-title="EventManager + TradeLogSink" data-detail="EventManager holds callbacks for engine events; TradeLogSink records events and trades to the log path. Wired through TeeSink only when --log is given." data-kind="component">
+<rect class="box" x="700" y="492" width="290" height="132" rx="13"/>
+<text class="node-title" x="845.0" y="537.0" text-anchor="middle">EventManager + TradeLogSink</text>
+<text class="node-sub" x="845.0" y="557.0" text-anchor="middle">callback registry</text>
+<text class="node-sub" x="845.0" y="574.0" text-anchor="middle">writes event/trade log</text>
+<text class="node-sub" x="845.0" y="591.0" text-anchor="middle">--log debugging</text>
+</g>
+<g class="edge" data-from="event" data-to="iface" data-label="onEvent" data-detail="Each emitted event is forwarded to Sink::onEvent.">
+<path class="edge-hit" d="M 312.0 144.0 L 347.0 144.0 Q 361.0 144.0 361.0 130.0 L 361.0 120.9 Q 361.0 106.9 375.0 106.9 L 410.0 106.9"/>
+<path class="edge-line" d="M 312.0 144.0 L 347.0 144.0 Q 361.0 144.0 361.0 130.0 L 361.0 120.9 Q 361.0 106.9 375.0 106.9 L 410.0 106.9" marker-end="url(#arrow)"/>
+<rect class="edge-label-bg" x="305.1" y="134.0" width="62.8" height="20" rx="10"/>
+<text class="edge-label" x="336.5" y="147.8" text-anchor="middle">onEvent</text>
+</g>
+<g class="edge" data-from="trade" data-to="iface" data-label="onTrade" data-detail="Each execution is forwarded to Sink::onTrade.">
+<path class="edge-hit" d="M 312.0 306.0 L 347.0 306.0 Q 361.0 306.0 361.0 292.0 L 361.0 163.1 Q 361.0 149.1 375.0 149.1 L 410.0 149.1"/>
+<path class="edge-line" d="M 312.0 306.0 L 347.0 306.0 Q 361.0 306.0 361.0 292.0 L 361.0 163.1 Q 361.0 149.1 375.0 149.1 L 410.0 149.1" marker-end="url(#arrow)"/>
+<rect class="edge-label-bg" x="329.6" y="217.6" width="62.8" height="20" rx="10"/>
+<text class="edge-label" x="361.0" y="231.4" text-anchor="middle">onTrade</text>
+</g>
+<g class="edge" data-from="iface" data-to="counting" data-label="always" data-detail="CountingSink is the default sink for every run, including measured runs.">
+<path class="edge-hit" d="M 515.2 182.0 L 515.2 210.9 Q 515.2 211.0 515.1 211.0 L 515.1 211.0 Q 515.0 211.0 515.0 211.1 L 515.0 240.0"/>
+<path class="edge-line" d="M 515.2 182.0 L 515.2 210.9 Q 515.2 211.0 515.1 211.0 L 515.1 211.0 Q 515.0 211.0 515.0 211.1 L 515.0 240.0" marker-end="url(#arrow)"/>
+<rect class="edge-label-bg" x="487.0" y="186.5" width="56.4" height="20" rx="10"/>
+<text class="edge-label" x="515.2" y="200.3" text-anchor="middle">always</text>
+</g>
+<g class="edge" data-from="iface" data-to="tee" data-label="--log" data-detail="TeeSink is only used when a trade log is requested.">
+<path class="edge-hit" d="M 845.6 182.0 L 845.6 210.7 Q 845.6 211.0 845.3 211.0 L 845.3 211.0 Q 845.0 211.0 845.0 211.3 L 845.0 240.0"/>
+<path class="edge-line" d="M 845.6 182.0 L 845.6 210.7 Q 845.6 211.0 845.3 211.0 L 845.3 211.0 Q 845.0 211.0 845.0 211.3 L 845.0 240.0" marker-end="url(#arrow)"/>
+<rect class="edge-label-bg" x="820.6" y="186.5" width="50.0" height="20" rx="10"/>
+<text class="edge-label" x="845.6" y="200.3" text-anchor="middle">--log</text>
+</g>
+<g class="edge" data-from="counting" data-to="measured" data-label="default" data-detail="Default measured path: CountingSink only.">
+<path class="edge-hit" d="M 515.0 404.0 L 515.0 482.0"/>
+<path class="edge-line" d="M 515.0 404.0 L 515.0 482.0" marker-end="url(#arrow)"/>
+<rect class="edge-label-bg" x="483.6" y="433.0" width="62.8" height="20" rx="10"/>
+<text class="edge-label" x="515.0" y="446.8" text-anchor="middle">default</text>
+</g>
+<g class="edge" data-from="tee" data-to="log" data-label="fan-out" data-detail="With --log, TeeSink copies the stream to both CountingSink and the EventManager/TradeLogSink path.">
+<path class="edge-hit" d="M 845.0 404.0 L 845.0 482.0"/>
+<path class="edge-line" d="M 845.0 404.0 L 845.0 482.0" marker-end="url(#arrow)"/>
+<rect class="edge-label-bg" x="813.6" y="433.0" width="62.8" height="20" rx="10"/>
+<text class="edge-label" x="845.0" y="446.8" text-anchor="middle">fan-out</text>
+</g>
+</g>
+<g class="inspector-wrap">
+<rect class="info-panel" x="1068" y="106" width="344" height="704" rx="16"/>
+<foreignObject x="1084" y="122" width="312" height="672"><div xmlns="http://www.w3.org/1999/xhtml" id="info-body" class="info-body"><h3>Explore the diagram</h3><span class="kind">Interactive map</span><p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p><h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p><h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p><div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. Use <b>Fullscreen</b> for a diagram-only view.</p></div></foreignObject>
+</g>
+<g class="fs-exit" role="button" aria-label="Exit fullscreen"><rect class="fs-bg" x="964" y="80" width="96" height="22" rx="11"/><text class="fs-exit-text" x="1012" y="94.5" text-anchor="middle">Exit fullscreen</text></g>
+<g class="page-footer">
+<line x1="32" y1="834" x2="1408" y2="834" stroke="#1b2c48" stroke-width="1"/>
+<text class="foot-note" x="32" y="854">Hover a node or edge to focus its neighbourhood · Shift + hover to pin · Esc clears · Drag to select text</text>
+<text class="foot-note" x="1408" y="854" text-anchor="end">Self-contained SVG · works offline in a browser</text>
+<a class="nav" href="06-matching-rules.svg"><text class="nav-text" x="32" y="882">← 06 · Matching rules</text></a>
+<a class="nav" href="index.html"><text class="nav-text" x="720" y="882" text-anchor="middle">All diagrams</text></a>
+<a class="nav" href="08-order-book-v1.svg"><text class="nav-text" x="1408" y="882" text-anchor="end">08 · Order book · V1 baseline →</text></a>
+</g>
+<script><![CDATA[
+
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var nodes = Array.prototype.slice.call(document.querySelectorAll(".node[data-id]"));
+  var edges = Array.prototype.slice.call(document.querySelectorAll("g.edge[data-from][data-to]"));
+  var infoBody = document.getElementById("info-body");
+  if (!infoBody) return;
+  var nodeById = {};
+  nodes.forEach(function (n) { nodeById[n.getAttribute("data-id")] = n; });
+  var pinned = null;
+  var hover = null;
+  var DEFAULT_VIEWBOX = "0 0 1440 920";
+  var FULLSCREEN_VIEWBOX = "0 76 1072 764";
+
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  function sameFocus(a, b) {
+    if (!a || !b || a.type !== b.type) return false;
+    if (a.type === "node") return a.id === b.id;
+    return a.from === b.from && a.to === b.to && a.index === b.index;
+  }
+  function defaultInfo() {
+    return '<h3>Explore the diagram</h3><span class="kind">Interactive map</span>' +
+      '<p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p>' +
+      '<h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p>' +
+      '<h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p>' +
+      '<div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. Use <b>Fullscreen</b> for a diagram-only view.</p>';
+  }
+  function clearClasses() {
+    nodes.forEach(function (n) { n.classList.remove("hl", "focus", "peer"); });
+    edges.forEach(function (e) { e.classList.remove("hl", "focus", "out", "in"); });
+  }
+  function neighborLink(id) {
+    var n = nodeById[id];
+    return n ? '<span class="neighbor-link" data-goto="' + escHtml(id) + '">' + escHtml(n.getAttribute("data-title")) + '</span>' : escHtml(id);
+  }
+  function nodeInfo(focus) {
+    var node = nodeById[focus.id];
+    if (!node) return defaultInfo();
+    var id = focus.id;
+    var title = node.getAttribute("data-title") || id;
+    var detail = node.getAttribute("data-detail") || "";
+    var kind = node.getAttribute("data-kind") || "component";
+    var outEdges = edges.filter(function (e) { return e.getAttribute("data-from") === id; });
+    var inEdges = edges.filter(function (e) { return e.getAttribute("data-to") === id; });
+    var html = '<h3>' + escHtml(title) + (pinned ? ' <span class="badge">Pinned</span>' : '') + '</h3>' +
+      '<span class="kind">' + escHtml(kind) + '</span><p>' + escHtml(detail) + '</p>';
+    if (!outEdges.length && !inEdges.length) {
+      html += '<p class="muted">No linked neighbours on this diagram.</p>';
+    } else {
+      if (outEdges.length) {
+        html += '<h4>Outgoing · ' + outEdges.length + '</h4><ul>';
+        outEdges.forEach(function (e) {
+          var label = e.getAttribute("data-label") || "flow";
+          html += '<li><span class="arrow-out">→</span>' + neighborLink(e.getAttribute("data-to")) +
+            (label !== "flow" ? ' <span class="muted">· ' + escHtml(label) + '</span>' : '') + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (inEdges.length) {
+        html += '<h4>Incoming · ' + inEdges.length + '</h4><ul>';
+        inEdges.forEach(function (e) {
+          var label = e.getAttribute("data-label") || "flow";
+          html += '<li><span class="arrow-in">←</span>' + neighborLink(e.getAttribute("data-from")) +
+            (label !== "flow" ? ' <span class="muted">· ' + escHtml(label) + '</span>' : '') + '</li>';
+        });
+        html += '</ul>';
+      }
+    }
+    html += '<div class="divider"></div><p class="hint">Click a neighbour name to pin it. <kbd>Esc</kbd> clears the pin. Drag to select text.</p>';
+    return html;
+  }
+  function edgeInfo(focus) {
+    var edge = edges[focus.index];
+    var from = nodeById[focus.from];
+    var to = nodeById[focus.to];
+    var ft = from ? from.getAttribute("data-title") : focus.from;
+    var tt = to ? to.getAttribute("data-title") : focus.to;
+    var label = edge ? (edge.getAttribute("data-label") || "flow") : "flow";
+    var detail = edge ? (edge.getAttribute("data-detail") || "") : "";
+    return '<h3>' + escHtml(ft) + ' → ' + escHtml(tt) + (pinned ? ' <span class="badge">Pinned</span>' : '') + '</h3>' +
+      '<span class="kind">Connection · ' + escHtml(label) + '</span><p>' + escHtml(detail) + '</p>' +
+      '<h4>Endpoints</h4><ul>' +
+      '<li><span class="arrow-out">→</span>' + neighborLink(focus.from) + ' <span class="muted">(source)</span></li>' +
+      '<li><span class="arrow-in">←</span>' + neighborLink(focus.to) + ' <span class="muted">(target)</span></li></ul>' +
+      '<div class="divider"></div><p class="hint">The source and target nodes stay outlined while this connection is isolated. <kbd>Esc</kbd> clears.</p>';
+  }
+  function refresh() {
+    clearClasses();
+    var focus = pinned || hover;
+    root.classList.toggle("has-focus", !!focus);
+    if (!focus) {
+      infoBody.innerHTML = defaultInfo();
+      return;
+    }
+    if (focus.type === "node") {
+      var node = nodeById[focus.id];
+      if (!node) { infoBody.innerHTML = defaultInfo(); return; }
+      node.classList.add("focus", "hl");
+      edges.forEach(function (e) {
+        var isOut = e.getAttribute("data-from") === focus.id;
+        var isIn = e.getAttribute("data-to") === focus.id;
+        if (!isOut && !isIn) return;
+        e.classList.add("hl");
+        if (isOut) e.classList.add("out");
+        if (isIn) e.classList.add("in");
+        var peerId = isOut ? e.getAttribute("data-to") : e.getAttribute("data-from");
+        var peer = nodeById[peerId];
+        if (peer) peer.classList.add("hl", "peer");
+      });
+      infoBody.innerHTML = nodeInfo(focus);
+    } else {
+      var edge = edges[focus.index];
+      var fromNode = nodeById[focus.from];
+      var toNode = nodeById[focus.to];
+      if (edge) edge.classList.add("focus", "hl");
+      if (fromNode) fromNode.classList.add("hl");
+      if (toNode) toNode.classList.add("hl");
+      infoBody.innerHTML = edgeInfo(focus);
+    }
+    infoBody.scrollTop = 0;
+  }
+  function togglePin(focus) {
+    if (sameFocus(pinned, focus)) pinned = null;
+    else pinned = focus;
+    hover = null;
+    refresh();
+  }
+  function makeNodeFocus(id) { return {type: "node", id: id}; }
+  function makeEdgeFocus(index) {
+    var e = edges[index];
+    return {type: "edge", from: e.getAttribute("data-from"), to: e.getAttribute("data-to"), index: index};
+  }
+  function bindNode(node, id) {
+    node.addEventListener("pointerenter", function (ev) {
+      if (ev.shiftKey) { togglePin(makeNodeFocus(id)); return; }
+      if (pinned) return;
+      hover = makeNodeFocus(id);
+      refresh();
+    });
+    node.addEventListener("pointerleave", function () {
+      if (hover && hover.type === "node" && hover.id === id) {
+        hover = null;
+        refresh();
+      }
+    });
+  }
+  function bindEdge(edge, index) {
+    edge.addEventListener("pointerenter", function (ev) {
+      if (ev.shiftKey) { togglePin(makeEdgeFocus(index)); return; }
+      if (pinned) return;
+      hover = makeEdgeFocus(index);
+      refresh();
+    });
+    edge.addEventListener("pointerleave", function () {
+      if (hover && hover.type === "edge" && hover.index === index) {
+        hover = null;
+        refresh();
+      }
+    });
+  }
+  nodes.forEach(function (n) { bindNode(n, n.getAttribute("data-id")); });
+  edges.forEach(function (e, i) { bindEdge(e, i); });
+  infoBody.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("[data-goto]") : null;
+    ev.stopPropagation();
+    if (!target) return;
+    ev.preventDefault();
+    togglePin(makeNodeFocus(target.getAttribute("data-goto")));
+  });
+
+  function setFullscreenUI(on) {
+    root.classList.toggle("is-fullscreen", on);
+    root.setAttribute("viewBox", on ? FULLSCREEN_VIEWBOX : DEFAULT_VIEWBOX);
+  }
+  function exitFullscreenUI() {
+    setFullscreenUI(false);
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        var p = document.exitFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  function toggleFullscreen() {
+    if (root.classList.contains("is-fullscreen")) { exitFullscreenUI(); return; }
+    setFullscreenUI(true);
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try {
+        var p = req.call(el);
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  var fsBtn = document.querySelector(".fs-btn");
+  if (fsBtn) {
+    fsBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleFullscreen();
+    });
+    fsBtn.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        toggleFullscreen();
+      }
+    });
+  }
+  var fsExit = document.querySelector(".fs-exit");
+  if (fsExit) {
+    fsExit.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      exitFullscreenUI();
+    });
+  }
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && root.classList.contains("is-fullscreen")) {
+      setFullscreenUI(false);
+    }
+  });
+
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" || ev.key === "Esc") {
+      if (pinned) {
+        pinned = null;
+        hover = null;
+        refresh();
+      } else if (root.classList.contains("is-fullscreen")) {
+        exitFullscreenUI();
+      } else if (hover) {
+        hover = null;
+        refresh();
+      }
+    }
+  });
+  refresh();
+})();
+
+]]></script>
+</svg>

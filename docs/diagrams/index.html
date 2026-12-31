@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Matching Pipeline · Diagram Catalogue</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #080e1a; color: #dbe7fa; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 40px 24px 72px; }
+.eyebrow { color: #5f7fa8; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 8px; }
+h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -.6px; color: #f1f6ff; }
+.lead { margin: 0 0 28px; color: #9fb3d2; max-width: 820px; font-size: 15px; }
+.howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 0 0 36px; }
+.howto div { background: #0e192c; border: 1px solid #223553; border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #a9bcd8; }
+.howto b { color: #e6effd; display: block; margin-bottom: 3px; }
+section { margin: 0 0 36px; }
+h2 { margin: 0 0 14px; font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: #7e9cc4; border-bottom: 1px solid #1b2c48; padding-bottom: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+a.card { display: block; text-decoration: none; background: #0e192c; border: 1px solid #223553; border-radius: 14px; padding: 16px 16px 14px; transition: border-color .15s ease, transform .15s ease, background .15s ease; }
+a.card:hover { border-color: #6ea8fe; background: #12203a; transform: translateY(-1px); }
+a.card:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+.num { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; color: #9fc7f5; border: 1px solid #36517a; border-radius: 999px; padding: 2px 8px; margin-bottom: 9px; }
+.title { display: block; font-size: 16px; font-weight: 650; color: #f1f6ff; margin-bottom: 5px; }
+.sub { display: block; font-size: 12.5px; color: #9fb3d2; }
+footer { margin-top: 44px; color: #6b84a6; font-size: 12px; border-top: 1px solid #1b2c48; padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="eyebrow">Order Matching Pipeline</p>
+<h1>Diagram catalogue</h1>
+<p class="lead">Twenty-five standalone SVG diagrams that explain the project from scratch: one benchmark run end to end, how each subsystem works, how it is measured, what the experiments found, and where the trade-offs and limits are. Every diagram opens on its own in a browser and needs no server or network.</p>
+<div class="howto">
+<div><b>Read in order</b>00 to 24 build up from the system overview to the results and limitations. Each SVG has previous / next links.</div>
+<div><b>Hover, pin, fullscreen</b>Hover a node or arrow to focus its neighbourhood. Shift + hover pins; Esc clears. Drag to select text. Fullscreen shows diagram only.</div>
+<div><b>Self-contained</b>Each SVG embeds its styles, script and inspector panel. Copy one file anywhere and it still works offline.</div>
+</div>
+
+<section>
+<h2>Get started</h2>
+<div class="grid">
+<a class="card" href="00-system-overview.svg"><span class="num">00</span><span class="title">System overview</span><span class="sub">One benchmark run: seeded client batches, two server threads, one bounded queue, and the files a run produces</span></a>
+<a class="card" href="01-catalogue-map.svg"><span class="num">01</span><span class="title">Catalogue map</span><span class="sub">Every focused diagram grouped by concern — click any card to open its standalone SVG</span></a>
+<a class="card" href="02-build-and-run.svg"><span class="num">02</span><span class="title">Build &amp; run</span><span class="sub">From a clean checkout to one server run and the analysis files it feeds</span></a>
+<a class="card" href="03-core-concepts.svg"><span class="num">03</span><span class="title">Core concepts</span><span class="sub">The objects, timestamps, and vocabulary every later diagram relies on</span></a>
+</div>
+</section>
+<section>
+<h2>Request path</h2>
+<div class="grid">
+<a class="card" href="04-wire-protocol.svg"><span class="num">04</span><span class="title">Wire protocol</span><span class="sub">A packed 40-byte new-order message, its validation rules, and how a TCP byte stream becomes Orders</span></a>
+<a class="card" href="05-network-loop.svg"><span class="num">05</span><span class="title">Network loop</span><span class="sub">One non-blocking epoll thread receives bytes, frames orders, stamps t1, and pushes into the queue</span></a>
+<a class="card" href="06-matching-rules.svg"><span class="num">06</span><span class="title">Matching rules</span><span class="sub">How one incoming order is validated, matched under price-time priority, and finished or rested</span></a>
+<a class="card" href="07-events-and-sinks.svg"><span class="num">07</span><span class="title">Events &amp; sinks</span><span class="sub">What the engine emits, how templated sinks consume it, and how checksums stay comparable across configs</span></a>
+</div>
+</section>
+<section>
+<h2>Books &amp; memory</h2>
+<div class="grid">
+<a class="card" href="08-order-book-v1.svg"><span class="num">08</span><span class="title">Order book · V1 baseline</span><span class="sub">A deliberately simple unbounded map + list + hash book that defines the matching semantics</span></a>
+<a class="card" href="09-order-book-fast.svg"><span class="num">09</span><span class="title">Order book · fast</span><span class="sub">Bounded preallocated structures: direct price levels, two-level bitmap, intrusive FIFO, and a fixed id table</span></a>
+<a class="card" href="10-allocators.svg"><span class="num">10</span><span class="title">Allocators</span><span class="sub">Slab free list stored inside free slots versus aligned heap allocation for 64-byte fast-book nodes</span></a>
+</div>
+</section>
+<section>
+<h2>Concurrency &amp; scheduling</h2>
+<div class="grid">
+<a class="card" href="11-threads-and-ownership.svg"><span class="num">11</span><span class="title">Threads &amp; ownership</span><span class="sub">Two server threads share only the bounded queue; every other resource has a single owner</span></a>
+<a class="card" href="12-queue-mutex.svg"><span class="num">12</span><span class="title">Queue · mutex ring</span><span class="sub">Blocking baseline: one mutex and two condition variables; sleep-and-wake hand-off with observable waits</span></a>
+<a class="card" href="13-queue-spsc.svg"><span class="num">13</span><span class="title">Queue · SPSC ring</span><span class="sub">Single producer / single consumer: monotonic counters, release/acquire ordering, and cache-line separation</span></a>
+<a class="card" href="14-scheduling-and-affinity.svg"><span class="num">14</span><span class="title">Scheduling &amp; affinity</span><span class="sub">Optional CPU pinning: what it controls, what the host still decides, and what changed in the clean run</span></a>
+<a class="card" href="15-shutdown-lifecycle.svg"><span class="num">15</span><span class="title">Shutdown lifecycle</span><span class="sub">How a run ends cleanly: stop signal, sentinel wake-up, thread joins, then one written result</span></a>
+</div>
+</section>
+<section>
+<h2>Measurement &amp; benchmarks</h2>
+<div class="grid">
+<a class="card" href="16-measurement-timestamps.svg"><span class="num">16</span><span class="title">Timestamps &amp; latency</span><span class="sub">t0, t1, t2 on one host clock — total latency split into arrival and service for every order</span></a>
+<a class="card" href="17-counters-and-outputs.svg"><span class="num">17</span><span class="title">Counters &amp; outputs</span><span class="sub">What each server run records, the files it writes, and the analysis scripts that turn them into tables</span></a>
+<a class="card" href="18-experiment-method.svg"><span class="num">18</span><span class="title">Experiment method</span><span class="sub">Question-first loop, open-loop offered load, clean-run disclosure, and the limits of a desktop host</span></a>
+<a class="card" href="19-benchmark-experiments.svg"><span class="num">19</span><span class="title">Benchmark experiments</span><span class="sub">Five experiment families: integrated matrix, allocator/book A/B, saturation sweep, mechanism probes, and workloads</span></a>
+<a class="card" href="20-benchmark-results.svg"><span class="num">20</span><span class="title">Benchmark results</span><span class="sub">Headline findings from the latest session on this desktop host, with the mechanism evidence behind each one</span></a>
+</div>
+</section>
+<section>
+<h2>Trust &amp; decisions</h2>
+<div class="grid">
+<a class="card" href="21-verification.svg"><span class="num">21</span><span class="title">Verification</span><span class="sub">Unit tests, sanitizers, end-to-end checksum checks and CI jobs that keep matching semantics fixed</span></a>
+<a class="card" href="22-design-decisions.svg"><span class="num">22</span><span class="title">Design decisions</span><span class="sub">Six architectural choices: the context that forced each one, what was chosen, and what it costs</span></a>
+<a class="card" href="23-design-alternatives.svg"><span class="num">23</span><span class="title">Design alternatives</span><span class="sub">Other architectures and mechanisms that were considered, when they would be better, and why they were not chosen here</span></a>
+<a class="card" href="24-scope-and-limitations.svg"><span class="num">24</span><span class="title">Scope &amp; limitations</span><span class="sub">What the project covers, what it deliberately leaves out, and where the numbers stop being portable</span></a>
+</div>
+</section>
+<footer>Standalone SVG files · no external assets, fonts, or scripts · open any diagram directly in a browser.</footer>
+</div>
+</body>
+</html>

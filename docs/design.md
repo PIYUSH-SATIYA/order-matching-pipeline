@@ -20,6 +20,22 @@ Supported scope: Linux, C++20, CMake, pthreads only, epoll network backend, 40-b
 new-order wire protocol, two book implementations, two node allocators, two queue
 implementations, optional thread pinning, and benchmark instrumentation/scripts.
 
+### 1.1 Component map
+
+| Component | Files | Responsibility / key design decision | Main limit | Tests / benchmark |
+|---|---|---|---|---|
+| Wire framing/parser | `include/wire.hpp`, `include/network_layer.hpp` | Packed 40-byte little-endian new-order messages; parse complete frames and retain a partial tail across reads | New orders only; no cancel/modify/IOC/FOK messages | `wire_test`, e2e checksum |
+| Matching engine + sinks | `include/matching_engine.hpp`, `include/event_sinks.hpp`, `src/event_manager.hpp` | One order processed to completion under price-time priority; templated book/sink avoids hot-path virtual calls | Single matching thread; logging via `TeeSink` only when `--log` is requested | `matching_engine_test`, pipeline and e2e checks |
+| V1 book | `include/order_book.hpp`, `src/order_book.cpp` | `std::map` price levels + `std::list` FIFO orders + unordered-map id locator; simple unbounded baseline | Per-order allocation and tree/hash overhead; multi-millisecond service tail | `order_book_test`, `bench_order_book`, allocator A/B |
+| Fast book | `include/order_book_fast.hpp` | Direct-indexed price levels, intrusive FIFO lists, open-addressed id table with backward-shift deletion, two-level bitmap, 64-byte nodes | Bounded prices `[min_price, min_price+65536)` and `MaxOrders`; pool exhaustion rejects remainder | `order_book_fast_test` (differential vs V1), `bench_order_book`, `bench_pipeline` |
+| Allocators | `include/slab_allocator.hpp`, `include/order_book_fast.hpp` | Slab preallocates nodes and stores a free list inside free slots; heap variant gives an aligned allocation baseline | Slab is bounded and single-threaded; heap pays allocator calls | `slab_allocator_test`, `bench_allocator`, allocator A/B |
+| Mutex ring | `include/ring_buffer.hpp`, `src/ring_buffer.cpp` | Bounded ring with mutex + condition variables; blocking baseline | Sleep/wake-up and contention cost; throughput ceiling near 3.4 M/s | `ring_buffer_test`, latency/throughput matrix, saturation |
+| SPSC ring | `include/spsc_ring_buffer.hpp` | Monotonic counters, release/acquire ordering, cached peer indices, 64-byte-separated indices, spin-then-yield blocking | Exactly one producer and one consumer; bounded capacity | `spsc_ring_buffer_test` (ASan/TSan), latency/throughput matrix, saturation, `bench_false_sharing` |
+| Epoll network layer | `include/network_layer.hpp`, `src/network_epoll.cpp` | Non-blocking listener/connections, per-connection frame buffer, epoll event loop, non-blocking accept/recv | Linux-only; epoll-only; one network thread | e2e smoke, probes, integrated matrix |
+| Scheduling/affinity | `include/affinity.hpp`, `src/main.cpp` | `default` unpinned or `pin` engine to `--cpu-engine`; network pinning only when `--cpu-net >= 0` | No `isolcpus`/privileged controls; host preemption still possible | latency matrix, scheduling view, probes |
+| Instrumentation | `include/benchmark.hpp`, `src/main.cpp` | `CLOCK_MONOTONIC` total/arrival/service split; warmup filter; in-process `getrusage`/schedstat/queue/epoll counters | Counters add small overhead; desktop host noise requires clean-run disclosure | `scripts/analyze.py`, report tables, probes |
+| Load/workload clients | `tools/load_client.cpp`, `tools/workload_client.cpp` | Open-loop paced fixed-rate load and unthrottled load; deterministic seeded order profiles and manifests | Same-host clocks; wire protocol is new-order-only; workload profiles vary order mix, not transport pacing | component floors, workload suite |
+
 ## 2. Threading model and ownership
 
 ```
@@ -350,7 +366,8 @@ uses `TeeSink` + `EventManager`/`TradeLogSink`; no-log measured runs use
 - TSan build + ring-buffer tests (data races; separate build because TSan and ASan
   cannot coexist).
 - End-to-end epoll run with deterministic load comparing event/trade/notional
-  checksums (in `scripts/verify.sh`).
+  checksums (in `scripts/verify.sh`); the same Release, sanitizer, TSan, and e2e
+  checks run in `.github/workflows/ci.yml` on push and pull request.
 - Benchmark suite adds validation of acceptance/rejection/trade/checksum counts
   and clean-run contamination accounting.
 

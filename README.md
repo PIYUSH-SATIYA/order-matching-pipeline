@@ -55,6 +55,7 @@ comparable.
 | `bench/` | no-network micro-benchmarks: order book, allocator, pipeline, false sharing |
 | `scripts/` | environment capture, experiment runners, verification, and analysis scripts |
 | `docs/` | design, benchmark method, and generated benchmark report |
+| `.github/workflows/ci.yml` | GitHub Actions CI: Release, ASan/UBSan, TSan, and epoll end-to-end checks |
 
 ## Build and test
 
@@ -80,7 +81,8 @@ ctest --test-dir build-tsan -R 'ring_buffer_test|spsc_ring_buffer_test' --output
 ```
 
 `scripts/verify.sh` automates Release, ASan/UBSan, TSan ring-buffer tests, and an
-end-to-end epoll checksum check.
+end-to-end epoll checksum check. GitHub Actions runs the same checks on push and
+pull request from `.github/workflows/ci.yml`.
 
 ## Run one measurement
 
@@ -132,8 +134,9 @@ The benchmark suite compares:
   queue blocking waits.
 - **Component floors and probes:** no-network micro-benchmarks, ingress attribution,
   client pinning, and network-thread pinning.
-- **Workload profiles:** uniform, clustered-book, market-like, burst,
-  regime-switch, and invalid-mix traffic.
+- **Workload profiles:** uniform, clustered-book, market-like, burst, and
+  invalid-mix traffic (profile definitions and what each tests are in
+  [`docs/benchmark.md`](docs/benchmark.md)).
 
 Run the complete benchmark chain (core session + five profile workloads, three
 repetitions each; about 16 minutes) from a TTY with a clean working tree and the

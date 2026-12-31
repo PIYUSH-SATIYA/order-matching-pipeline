@@ -68,7 +68,7 @@ struct Counters {
         "  --orders N                  total wire messages\n"
         "  --rate ORDERS/S             0 = unthrottled\n"
         "  --seed N                    deterministic seed\n"
-        "  --profile NAME              uniform|clustered-book|market-like|burst|regime-switch|invalid-mix\n"
+        "  --profile NAME              uniform|clustered-book|market-like|burst|invalid-mix\n"
         "  --invalid-rate FRACTION    malformed-field fraction\n"
         "  --duplicate-rate FRACTION  duplicate-id fraction\n"
         "  --buy-probability FRACTION override side probability\n"
@@ -127,8 +127,8 @@ Options parse(int argc, char** argv) {
         std::exit(2);
     }
     if (o.profile != "uniform" && o.profile != "clustered-book" &&
-        o.profile != "market-like" && o.profile != "burst" && o.profile != "invalid-mix" &&
-        o.profile != "regime-switch") {
+        o.profile != "market-like" && o.profile != "burst" &&
+        o.profile != "invalid-mix") {
         std::fprintf(stderr, "unknown profile: %s\n", o.profile.c_str());
         std::exit(2);
     }
@@ -193,8 +193,7 @@ struct Generator {
         double buy_p = o.buy_probability;
         double spread = 12.0;
         double size_mean = 30.0;
-        if (o.profile == "market-like" || o.profile == "regime-switch" ||
-            o.profile == "invalid-mix") {
+        if (o.profile == "market-like" || o.profile == "invalid-mix") {
             ++regime;
             const std::uint64_t period = regime / 10'000;
             const int state = static_cast<int>(period % 4);

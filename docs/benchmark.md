@@ -1,9 +1,21 @@
 # Benchmark method
 
-This document defines how the project is measured, what each experiment isolates,
-how to reproduce the suite, and how to read the numbers without over-claiming.
-Detailed tables from the latest session live in
+This document defines how the project is measured, the question each experiment
+answers, why the measurement design is valid, and how to read the numbers without
+over-claiming. Detailed tables from the latest session live in
 [`benchmark_report.md`](benchmark_report.md).
+
+## Benchmarking approach
+
+The suite follows a question-first loop: state the question, fix the variables
+that are not under study, change one mechanism or workload dimension, define what
+evidence would distinguish the competing explanations, then present figures,
+interpretation, and the next question. This is the reasoning structure used to
+design and present the experiments; it is not a claim that hypotheses were
+formally pre-registered.
+
+The report repeats this structure at the start and end of each section so the
+reader can connect each table back to the question it answers.
 
 ## 1. What is measured
 
@@ -71,21 +83,149 @@ milliseconds before the pipeline acts.
   floating unless `ME_PIN_NET=1` (pinning it made it a scheduling victim on this
   host).
 
-## 3. Experiments
+## 3. Questions, measurement design, and evidence signals
 
-| Phase / script | Configurations | Repetitions | Purpose |
-|---|---|---|---|
-| `run_matrix.sh` latency | queue {mutex, spsc} × sched {default, pin}, book fast-slab, net epoll, 200k orders/s, 1.01M orders | 10 | integrated fixed-rate latency matrix: p50…p99.9, arrival vs service, CPU, kernel ops, queue waits, run-queue wait |
-| `run_matrix.sh` throughput | same 4 configs, 2M orders, unthrottled | 5 | achieved orders/s, CPU per order, context switches, yields |
-| `run_experiments.sh` allocator | books `fast-slab`, `fast-heap`, `v1` at 200k orders/s (+ unthrottled throughput) | 10 / 5 | isolate slab vs aligned heap vs map/list book |
-| `run_saturation.sh` | queue {spsc, mutex} × offered rates `50k, 100k, 200k, 400k, 800k, 1.6M, 3.2M, 6.4M, unthrottled`, fast-slab, pinned, epoll | 3 | find knee where queue stops absorbing: achieved rate, percentiles, `queue_full_waits`, `queue_empty_waits`, engine CPU% |
-| `run_components.sh` | `bench_order_book`, `bench_pipeline`, `bench_allocator`, `bench_false_sharing` | 9 | no-network floors: matching-only, queue+matching, allocator isolation, false-sharing cost |
-| `run_probe.sh` | `probe-ingest-epoll`, `probe-client-free`, `probe-net-pinned` | 3 | attribute residual tail to ingress/client scheduling/network-thread placement |
-| `run_workloads.sh` + `run_workload.sh` + `workload_client` | `uniform`, `clustered-book`, `market-like`, `burst`, and `invalid-mix` (2% malformed, 2% duplicate); lower-level script also supports `regime-switch` and custom rates/seed | 3 | realistic arrival and book distributions beyond uniform random; writes under `results/workloads/`, never mixes into `results/raw/` |
+Each subsection states the question, the controlled comparison, why it isolates
+the mechanism, and what pattern would support which reading. The measured numbers
+are in the corresponding sections of
+[`benchmark_report.md`](benchmark_report.md).
 
-Saturation runs use `kind=saturation` and per-rate config labels so they stay out
-of the latency/throughput tables. Component and workload results live in separate
-directories and summaries.
+### Q1. Where does end-to-end latency go?
+
+**Design:** record total, arrival, and service timestamps for every order, then
+split p50 and p99.9 by component; compare all runs with clean runs.
+
+**Why valid:** the same order carries all three timestamps, so the components add
+without cross-run calibration. Separating clean runs removes host ingress delays
+that occur before the engine can act.
+
+**Evidence signal:** if service dominates the tail, matching/queue/book work is
+the cause; if arrival dominates, client pacing, loopback, or network-thread
+scheduling is the cause. If clean and all-run views differ sharply, host
+contamination is material and must be disclosed.
+
+### Q2. What changes the integrated tail at fixed offered load?
+
+**Design:** 4-configuration matrix: queue `{mutex, spsc}` × scheduling
+`{default, pin}`, fixed fast-slab book and epoll backend, open-loop 200k
+orders/s, 10 repetitions each.
+
+**Why valid:** fixed offered rate and identical book/network isolate the queue and
+placement choices; open-loop pacing prevents a slow configuration from hiding its
+own latency by reducing load; 10 repetitions expose spread.
+
+**Evidence signal:** a mechanism matters when its clean p99.9 lies outside the
+other configurations' run-to-run range and is accompanied by matching mechanism
+counters (queue waits, context switches, run-queue wait), not just one noisy run.
+
+### Q3. Why does the V1 book have a multi-millisecond tail?
+
+**Design:** compare books `v1`, `fast-heap`, `fast-slab` in the integrated matrix;
+run `bench_order_book` (matching only, no queue/network) and `bench_pipeline`
+(queue + matching, no network).
+
+**Why valid:** the component floors remove network and OS scheduling, while the
+integrated run keeps the same workload semantics; agreement between the two
+localises the cost to book matching rather than transport.
+
+**Evidence signal:** the V1 integrated p99.9 should be far above the fast variants,
+with service—not arrival—dominating the split; the isolated book and pipeline
+should reproduce the multi-millisecond tail, and all books must return identical
+trades/checksums.
+
+### Q4. Does thread pinning help, and what scheduling evidence explains it?
+
+**Design:** compare `default` vs `pin` in the matrix; record engine run-queue wait,
+involuntary context switches, and migrations; run ingress probes
+(`probe-client-free`, `probe-ingest-epoll`, `probe-net-pinned`).
+
+**Why valid:** pinning changes only CPU placement, while the client is already
+pinned away from the engine; run-queue and probe counters distinguish engine
+scheduling delay from network-thread placement and client/loopback delay.
+
+**Evidence signal:** lower clean tail plus lower run-queue wait supports a
+scheduling benefit; a prior-dominant arrival share and probe results indicate how
+much tail remains outside the engine.
+
+### Q5. What is the throughput ceiling and what does the queue cost?
+
+**Design:** unthrottled 2M-order runs for the same 4 matrix configurations plus
+the allocator alternatives, 5 repetitions each; report orders/s, CPU/order,
+context switches, kernel ops, SPSC yields.
+
+**Why valid:** removing pacing exposes capacity limits; CPU-per-order and context
+switch counters show whether the limit is compute or synchronisation overhead.
+
+**Evidence signal:** SPSC should reach higher throughput with few voluntary
+switches; mutex should show sleep/wake-up traffic (network-thread voluntary
+switches) and a lower plateau.
+
+### Q6. Where does each queue stop absorbing load?
+
+**Design:** saturation sweep over offered rates 50k, 100k, 200k, 400k, 800k,
+1.6M, 3.2M, 6.4M orders/s plus unthrottled, 3 repetitions per point, fixed
+fast-slab/pinned/epoll.
+
+**Why valid:** open-loop offered rate is fixed by the client, so once service
+saturates, achieved rate plateaus and queue `full_waits` grow; latency alone would
+not distinguish a fast queue from a saturated one.
+
+**Evidence signal:** below the knee, achieved rate tracks offered rate with
+near-zero full waits; above it, achieved rate plateaus, full waits and latency
+rise sharply.
+
+### Q7. Do isolated micro-benchmark wins reach end-to-end results?
+
+**Design:** compare allocator isolation (`bench_allocator`, 64-byte nodes) with
+integrated `fast-heap` vs `fast-slab`; compare padded vs packed SPSC indices in
+`bench_false_sharing`.
+
+**Why valid:** the isolated runs isolate allocation/layout costs without network
+or queue noise; the integrated A/B checks whether that difference survives the
+full pipeline.
+
+**Evidence signal:** an isolated gain is real only if it exceeds the integrated
+run-to-run spread; false-sharing best-case throughput is used because host
+preemption can only subtract throughput from spin-waiting trials.
+
+### Q8. Does behaviour hold across order-flow shapes and malformed input?
+
+**Design:** five workload profiles at the standard fixed rate, 3 repetitions each,
+separate under `results/workloads/`: `uniform`, `clustered-book`, `market-like`,
+`burst`, and `invalid-mix` (2% malformed, 2% duplicate IDs).
+
+**Why valid:** each profile changes price clustering, side imbalance, volatility,
+regime structure, or malformed traffic while keeping the wire format, server, and
+offered rate fixed; manifests record the generator counters separately from
+server parser/rejection counts. All profiles vary **order mix**; client pacing
+remains fixed-rate, so `burst` is a burst of order characteristics, not bursty
+inter-arrival timing.
+
+| Profile | Generator behaviour | What it stresses / why included |
+|---|---|---|
+| `uniform` | Balanced sides; offsets normally distributed around the touch; no regime changes | Baseline order mix without clustering or imbalance |
+| `clustered-book` | 70% of offsets near the touch, 22% at 3× spread, 8% at 10× spread; narrower spread | Concentrated price levels, longer FIFO queues, hot book/allocator paths |
+| `market-like` | 10k-order regimes cycle through balanced, buy-heavy (0.68), high-volatility (tighter spread, larger sizes, price drift), sell-heavy (0.32) | Side imbalance, drifting prices, mixed order sizes, changing book shapes |
+| `burst` | 20k-order cycle: 15k calm then 5k with buy skew, tighter spread, larger sizes | Short bursts of heavier/imbalanced order characteristics at fixed arrival rate |
+| `invalid-mix` | `market-like` generator plus 2% malformed records (zero id, bad side, zero quantity) and 2% duplicate IDs | Parser rejection, duplicate rejection, and valid-throughput accounting under mixed traffic |
+
+**Evidence signal:** valid profiles should sustain the offered rate without queue
+saturation; profile shape should change tail latency without changing correctness.
+`invalid-mix` must show parser-invalid and duplicate counts matching the manifest,
+with invalid records not entering the book.
+
+### Q9. Can the comparison be trusted?
+
+**Design:** compare trade count, traded quantity, and traded notional across all
+configurations for identical seeds; verify deterministic checksums in
+`scripts/verify.sh`; disclose contaminated runs and flagged p99.9 outliers.
+
+**Why valid:** checksum equality catches semantic divergence between books,
+queues, allocators, and scheduling modes; the clean-run rule keeps host delay
+visible instead of deleting inconvenient runs.
+
+**Evidence signal:** exactly one checksum per seeded run shape across all configs;
+disclosed runs explain any large tail without changing the recorded totals.
 
 ## 4. Reproduce
 
@@ -143,9 +283,7 @@ Profile workloads (~2 minutes for 5 profiles × 3 runs):
 
 It runs `uniform`, `clustered-book`, `market-like`, `burst`, and `invalid-mix`
 (2% malformed, 2% duplicate) with the standard fixed-rate configuration, preserving
-previous workload data under `results/workloads-prev-<ts>/`. `regime-switch` is
-still available through the client but currently shares the market-like generator,
-so it is not a separate point in the standard suite. For a single profile:
+previous workload data under `results/workloads-prev-<ts>/`. For a single profile:
 
 ```bash
 scripts/run_workload.sh --profile market-like --runs 3 --orders 1010000 --rate 200000
@@ -177,7 +315,7 @@ session run in this repository.
 - Compare only runs collected on the same host, power profile, and settings.
   Absolute nanoseconds depend on CPU, kernel, governor, frequency, SMT, and host
   load; ratios and tail ordering are more portable.
-- Treat **all-run** and **clean-run** tables together. A config with zero clean
+- Read **all-run** and **clean-run** tables together. A config with zero clean
   runs cannot be fairly compared on that host; disclose it.
 - Use **arrival vs service** to see where the tail lives. A high arrival share
   means client pacing/TCP/network-thread scheduling; high service share points at
@@ -185,7 +323,9 @@ session run in this repository.
 - On saturation, a flat latency region with near-zero full/empty waits is below the
   knee; once waits grow and achieved rate plateaus, the queue is saturated and the
   tail rises.
-- Differences that are within run-to-run spread are noise; report the spread.
+- Do not treat an isolated micro-benchmark win as an end-to-end win unless it
+  exceeds integrated run-to-run spread.
+- Differences within run-to-run spread are noise; report the spread.
 - Mechanism evidence uses in-process counters (`getrusage`, schedstat, queue
   counters, epoll syscall counts) because `perf`/`strace` may be unavailable.
 
@@ -225,7 +365,8 @@ The latest session is compiled in
 - `perf`/`strace` may be unavailable (`perf_event_paranoid`), so no hardware PMU
   counters or syscall traces are required.
 - The wire protocol represents new orders only; profile workloads cannot generate
-  protocol-level cancel/modify events.
+  protocol-level cancel/modify events, and workload `burst` varies order
+  characteristics rather than arrival pacing.
 - Workload results are separate from the main uniform-order matrix and use their
   own manifests; do not conflate generated invalid/duplicate client counters with
   server parser/matching rejections.

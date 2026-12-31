@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-rel -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-rel -j"$(nproc)"
+      - name: Test
+        run: ctest --test-dir build-rel --output-on-failure
+
+  asan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-asan -DENABLE_SANITIZERS=ON
+      - name: Build
+        run: cmake --build build-asan -j"$(nproc)"
+      - name: Test
+        run: ctest --test-dir build-asan --output-on-failure
+
+  tsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-tsan -DENABLE_TSAN=ON
+      - name: Build ring buffer tests
+        run: cmake --build build-tsan -j"$(nproc)" --target ring_buffer_test spsc_ring_buffer_test
+      - name: Test
+        run: ctest --test-dir build-tsan -R 'ring_buffer_test|spsc_ring_buffer_test' --output-on-failure
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-e2e -DCMAKE_BUILD_TYPE=Release
+      - name: Build server and client
+        run: cmake --build build-e2e -j"$(nproc)" --target matching_engine load_client
+      - name: Epoll checksum smoke
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/e2e"
+          mkdir -p "$tmp"
+          ./build-e2e/matching_engine --port 9000 --queue spsc --book fast-slab \
+            --net epoll --sched default --warmup 1000 \
+            --stats "$tmp/runs.csv" --config e2e --run 1 --kind latency \
+            --exit-on-disconnect >"$tmp/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          client_ok=0
+          for attempt in $(seq 1 50); do
+            if timeout 60 ./build-e2e/load_client 127.0.0.1 9000 50000 42 0 \
+                >"$tmp/client.log" 2>&1; then
+              client_ok=1
+              break
+            fi
+            sleep 0.1
+          done
+          if [ "$client_ok" -ne 1 ]; then
+            echo "load_client failed to complete" >&2
+            cat "$tmp/server.log" "$tmp/client.log" >&2
+            exit 1
+          fi
+          wait "$server_pid"
+          trap - EXIT
+          read -r trades qty notional < <(
+            awk -F, 'NR==2 {print $8, $26, $27}' "$tmp/runs.csv"
+          )
+          echo "trades=$trades qty=$qty notional=$notional"
+          if [ "$trades" != "39101" ] || [ "$qty" != "996046" ] || \
+              [ "$notional" != "9960376773" ]; then
+            echo "unexpected checksum: trades=$trades qty=$qty notional=$notional" >&2
+            cat "$tmp/server.log" >&2
+            exit 1
+          fi

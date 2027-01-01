@@ -87,6 +87,7 @@ a.node:hover .box { stroke-width: 2.6; }
 .fs-zoom-btn { cursor: pointer; }
 .fs-zoom-btn[data-action="in"] .fs-zoom-text, .fs-zoom-btn[data-action="out"] .fs-zoom-text { font-size: 14px; font-weight: 700; }
 .is-fullscreen .page-header, .is-fullscreen .page-footer, .is-fullscreen .inspector-wrap { display: none; }
+.is-fullscreen { touch-action: none; }
 .is-fullscreen .fs-exit, .is-fullscreen .fs-zoom { display: inline; }
 .is-fullscreen.is-zoomed .bg, .is-fullscreen.is-zoomed .panel { cursor: grab; }
 .is-fullscreen.is-panning, .is-fullscreen.is-panning * { cursor: grabbing !important; }
@@ -132,28 +133,32 @@ a.node:hover .box { stroke-width: 2.6; }
 <text class="panel-title" x="20" y="28">READING PATH · FOLLOW ONE ORDER FROM SOURCE TO REPORT</text>
 </g>
 <g class="panel-group">
-<rect class="panel" x="0" y="180" width="328" height="250" rx="16"/>
+<rect class="panel" x="0" y="180" width="247" height="250" rx="16"/>
 <text class="panel-title" x="20" y="208">GET STARTED</text>
 </g>
 <g class="panel-group">
-<rect class="panel" x="348" y="180" width="328" height="250" rx="16"/>
-<text class="panel-title" x="368" y="208">REQUEST PATH</text>
+<rect class="panel" x="259" y="180" width="247" height="250" rx="16"/>
+<text class="panel-title" x="279" y="208">REQUEST PATH</text>
 </g>
 <g class="panel-group">
-<rect class="panel" x="696" y="180" width="328" height="250" rx="16"/>
-<text class="panel-title" x="716" y="208">BOOKS &amp; MEMORY</text>
+<rect class="panel" x="518" y="180" width="247" height="250" rx="16"/>
+<text class="panel-title" x="538" y="208">BOOKS &amp; MEMORY</text>
+</g>
+<g class="panel-group">
+<rect class="panel" x="777" y="180" width="247" height="250" rx="16"/>
+<text class="panel-title" x="797" y="208">CONCURRENCY &amp; SCHEDULING</text>
 </g>
 <g class="panel-group">
 <rect class="panel" x="0" y="450" width="328" height="250" rx="16"/>
-<text class="panel-title" x="20" y="478">CONCURRENCY &amp; SCHEDULING</text>
+<text class="panel-title" x="20" y="478">MEASUREMENT &amp; BENCHMARKS</text>
 </g>
 <g class="panel-group">
 <rect class="panel" x="348" y="450" width="328" height="250" rx="16"/>
-<text class="panel-title" x="368" y="478">MEASUREMENT &amp; BENCHMARKS</text>
+<text class="panel-title" x="368" y="478">TRUST &amp; DECISIONS</text>
 </g>
 <g class="panel-group">
 <rect class="panel" x="696" y="450" width="328" height="250" rx="16"/>
-<text class="panel-title" x="716" y="478">TRUST &amp; DECISIONS</text>
+<text class="panel-title" x="716" y="478">KERNEL &amp; SEQUENCES</text>
 </g>
 <a class="node neutral" data-id="p00" data-title="00 Overview" data-detail="Start here: runtime path, timestamps, and outputs of one run." data-kind="component" href="00-system-overview.svg">
 <rect class="box" x="18" y="68" width="164" height="74" rx="13"/>
@@ -181,104 +186,116 @@ a.node:hover .box { stroke-width: 2.6; }
 <text class="node-sub" x="924.0" y="121.0" text-anchor="middle">what we learned</text>
 </a>
 <a class="node neutral" data-id="card_5" data-title="00 · System overview" data-detail="Runtime path, timestamps and outputs of one run." data-kind="component" href="00-system-overview.svg">
-<rect class="box" x="16" y="222" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="244.5" text-anchor="middle">00 · System overview</text>
+<rect class="box" x="12" y="222" width="223" height="34" rx="13"/>
+<text class="node-title" x="123.5" y="244.5" text-anchor="middle">00 · System overview</text>
 </a>
-<a class="node neutral" data-id="card_6" data-title="01 · Catalogue map" data-detail="This map of all 25 diagrams grouped by concern." data-kind="component" href="01-catalogue-map.svg">
-<rect class="box" x="16" y="262" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="284.5" text-anchor="middle">01 · Catalogue map</text>
+<a class="node neutral" data-id="card_6" data-title="01 · Catalogue map" data-detail="This map of all 28 diagrams grouped by concern." data-kind="component" href="01-catalogue-map.svg">
+<rect class="box" x="12" y="262" width="223" height="34" rx="13"/>
+<text class="node-title" x="123.5" y="284.5" text-anchor="middle">01 · Catalogue map</text>
 </a>
 <a class="node neutral" data-id="card_7" data-title="02 · Build &amp; run" data-detail="Build commands, server/client run, analysis outputs." data-kind="component" href="02-build-and-run.svg">
-<rect class="box" x="16" y="302" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="324.5" text-anchor="middle">02 · Build &amp; run</text>
+<rect class="box" x="12" y="302" width="223" height="34" rx="13"/>
+<text class="node-title" x="123.5" y="324.5" text-anchor="middle">02 · Build &amp; run</text>
 </a>
 <a class="node neutral" data-id="card_8" data-title="03 · Core concepts" data-detail="Order, Trade, EngineEvent, timestamps, rates, checksums." data-kind="component" href="03-core-concepts.svg">
-<rect class="box" x="16" y="342" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="364.5" text-anchor="middle">03 · Core concepts</text>
+<rect class="box" x="12" y="342" width="223" height="34" rx="13"/>
+<text class="node-title" x="123.5" y="364.5" text-anchor="middle">03 · Core concepts</text>
 </a>
 <a class="node neutral" data-id="card_9" data-title="04 · Wire protocol" data-detail="40-byte wire::Msg fields, valid(), parse() and partial tail." data-kind="component" href="04-wire-protocol.svg">
-<rect class="box" x="364" y="222" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="244.5" text-anchor="middle">04 · Wire protocol</text>
+<rect class="box" x="271" y="222" width="223" height="34" rx="13"/>
+<text class="node-title" x="382.5" y="244.5" text-anchor="middle">04 · Wire protocol</text>
 </a>
 <a class="node neutral" data-id="card_10" data-title="05 · Network loop" data-detail="Non-blocking epoll loop, connection buffer, NetStats." data-kind="component" href="05-network-loop.svg">
-<rect class="box" x="364" y="262" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="284.5" text-anchor="middle">05 · Network loop</text>
+<rect class="box" x="271" y="262" width="223" height="34" rx="13"/>
+<text class="node-title" x="382.5" y="284.5" text-anchor="middle">05 · Network loop</text>
 </a>
 <a class="node neutral" data-id="card_11" data-title="06 · Matching rules" data-detail="Validate, sweep opposite levels, emit events, rest remainder." data-kind="component" href="06-matching-rules.svg">
-<rect class="box" x="364" y="302" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="324.5" text-anchor="middle">06 · Matching rules</text>
+<rect class="box" x="271" y="302" width="223" height="34" rx="13"/>
+<text class="node-title" x="382.5" y="324.5" text-anchor="middle">06 · Matching rules</text>
 </a>
 <a class="node neutral" data-id="card_12" data-title="07 · Events &amp; sinks" data-detail="CountingSink, optional TeeSink + EventManager, checksums." data-kind="component" href="07-events-and-sinks.svg">
-<rect class="box" x="364" y="342" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="364.5" text-anchor="middle">07 · Events &amp; sinks</text>
+<rect class="box" x="271" y="342" width="223" height="34" rx="13"/>
+<text class="node-title" x="382.5" y="364.5" text-anchor="middle">07 · Events &amp; sinks</text>
 </a>
 <a class="node neutral" data-id="card_13" data-title="08 · Order book V1" data-detail="map + list + hash baseline and its costs." data-kind="component" href="08-order-book-v1.svg">
-<rect class="box" x="712" y="222" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="244.5" text-anchor="middle">08 · Order book V1</text>
+<rect class="box" x="530" y="222" width="223" height="34" rx="13"/>
+<text class="node-title" x="641.5" y="244.5" text-anchor="middle">08 · Order book V1</text>
 </a>
 <a class="node neutral" data-id="card_14" data-title="09 · Order book fast" data-detail="Direct levels, bitmap, intrusive FIFO, hash, 64 B nodes." data-kind="component" href="09-order-book-fast.svg">
-<rect class="box" x="712" y="262" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="284.5" text-anchor="middle">09 · Order book fast</text>
+<rect class="box" x="530" y="262" width="223" height="34" rx="13"/>
+<text class="node-title" x="641.5" y="284.5" text-anchor="middle">09 · Order book fast</text>
 </a>
 <a class="node neutral" data-id="card_15" data-title="10 · Allocators" data-detail="Slab in-slot free list vs aligned heap A/B." data-kind="component" href="10-allocators.svg">
-<rect class="box" x="712" y="302" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="324.5" text-anchor="middle">10 · Allocators</text>
+<rect class="box" x="530" y="302" width="223" height="34" rx="13"/>
+<text class="node-title" x="641.5" y="324.5" text-anchor="middle">10 · Allocators</text>
 </a>
 <a class="node neutral" data-id="card_16" data-title="11 · Threads &amp; ownership" data-detail="Client, network and engine threads; single-writer book." data-kind="component" href="11-threads-and-ownership.svg">
-<rect class="box" x="16" y="492" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="514.5" text-anchor="middle">11 · Threads &amp; ownership</text>
+<rect class="box" x="789" y="222" width="223" height="34" rx="13"/>
+<text class="node-title" x="900.5" y="244.5" text-anchor="middle">11 · Threads &amp; ownership</text>
 </a>
 <a class="node neutral" data-id="card_17" data-title="12 · Queue · mutex" data-detail="Blocking ring buffer, condition variables, wait counters." data-kind="component" href="12-queue-mutex.svg">
-<rect class="box" x="16" y="532" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="554.5" text-anchor="middle">12 · Queue · mutex</text>
+<rect class="box" x="789" y="262" width="223" height="34" rx="13"/>
+<text class="node-title" x="900.5" y="284.5" text-anchor="middle">12 · Queue · mutex</text>
 </a>
 <a class="node neutral" data-id="card_18" data-title="13 · Queue · SPSC" data-detail="Release/acquire ordering, cache lines, spin-then-yield." data-kind="component" href="13-queue-spsc.svg">
-<rect class="box" x="16" y="572" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="594.5" text-anchor="middle">13 · Queue · SPSC</text>
+<rect class="box" x="789" y="302" width="223" height="34" rx="13"/>
+<text class="node-title" x="900.5" y="324.5" text-anchor="middle">13 · Queue · SPSC</text>
 </a>
 <a class="node neutral" data-id="card_19" data-title="14 · Scheduling &amp; affinity" data-detail="CPU pinning modes, client/core placement, evidence." data-kind="component" href="14-scheduling-and-affinity.svg">
-<rect class="box" x="16" y="612" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="634.5" text-anchor="middle">14 · Scheduling &amp; affinity</text>
+<rect class="box" x="789" y="342" width="223" height="34" rx="13"/>
+<text class="node-title" x="900.5" y="364.5" text-anchor="middle">14 · Scheduling &amp; affinity</text>
 </a>
 <a class="node neutral" data-id="card_20" data-title="15 · Shutdown lifecycle" data-detail="SIGINT / disconnect, sentinel, joins, written outputs." data-kind="component" href="15-shutdown-lifecycle.svg">
-<rect class="box" x="16" y="652" width="296" height="34" rx="13"/>
-<text class="node-title" x="164.0" y="674.5" text-anchor="middle">15 · Shutdown lifecycle</text>
+<rect class="box" x="789" y="382" width="223" height="34" rx="13"/>
+<text class="node-title" x="900.5" y="404.5" text-anchor="middle">15 · Shutdown lifecycle</text>
 </a>
 <a class="node neutral" data-id="card_21" data-title="16 · Timestamps &amp; latency" data-detail="t0/t1/t2 split, LatencyRecorder, warmup, samples." data-kind="component" href="16-measurement-timestamps.svg">
-<rect class="box" x="364" y="492" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="514.5" text-anchor="middle">16 · Timestamps &amp; latency</text>
+<rect class="box" x="16" y="492" width="296" height="34" rx="13"/>
+<text class="node-title" x="164.0" y="514.5" text-anchor="middle">16 · Timestamps &amp; latency</text>
 </a>
 <a class="node neutral" data-id="card_22" data-title="17 · Counters &amp; outputs" data-detail="OS, queue, ingestion counters and output files." data-kind="component" href="17-counters-and-outputs.svg">
-<rect class="box" x="364" y="532" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="554.5" text-anchor="middle">17 · Counters &amp; outputs</text>
+<rect class="box" x="16" y="532" width="296" height="34" rx="13"/>
+<text class="node-title" x="164.0" y="554.5" text-anchor="middle">17 · Counters &amp; outputs</text>
 </a>
 <a class="node neutral" data-id="card_23" data-title="18 · Experiment method" data-detail="Question-first loop, open-loop load, clean-run gate." data-kind="component" href="18-experiment-method.svg">
-<rect class="box" x="364" y="572" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="594.5" text-anchor="middle">18 · Experiment method</text>
+<rect class="box" x="16" y="572" width="296" height="34" rx="13"/>
+<text class="node-title" x="164.0" y="594.5" text-anchor="middle">18 · Experiment method</text>
 </a>
 <a class="node neutral" data-id="card_24" data-title="19 · Benchmark experiments" data-detail="Matrix, allocator A/B, saturation, probes, profiles." data-kind="component" href="19-benchmark-experiments.svg">
-<rect class="box" x="364" y="612" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="634.5" text-anchor="middle">19 · Benchmark experiments</text>
+<rect class="box" x="16" y="612" width="296" height="34" rx="13"/>
+<text class="node-title" x="164.0" y="634.5" text-anchor="middle">19 · Benchmark experiments</text>
 </a>
 <a class="node neutral" data-id="card_25" data-title="20 · Benchmark results" data-detail="Headline numbers, mechanism evidence and caveats." data-kind="component" href="20-benchmark-results.svg">
-<rect class="box" x="364" y="652" width="296" height="34" rx="13"/>
-<text class="node-title" x="512.0" y="674.5" text-anchor="middle">20 · Benchmark results</text>
+<rect class="box" x="16" y="652" width="296" height="34" rx="13"/>
+<text class="node-title" x="164.0" y="674.5" text-anchor="middle">20 · Benchmark results</text>
 </a>
 <a class="node neutral" data-id="card_26" data-title="21 · Verification" data-detail="7 test binaries, sanitizers, e2e checksum, CI jobs." data-kind="component" href="21-verification.svg">
-<rect class="box" x="712" y="492" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="514.5" text-anchor="middle">21 · Verification</text>
+<rect class="box" x="364" y="492" width="296" height="34" rx="13"/>
+<text class="node-title" x="512.0" y="514.5" text-anchor="middle">21 · Verification</text>
 </a>
 <a class="node neutral" data-id="card_27" data-title="22 · Design decisions" data-detail="Main choices, what each buys, what each costs." data-kind="component" href="22-design-decisions.svg">
-<rect class="box" x="712" y="532" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="554.5" text-anchor="middle">22 · Design decisions</text>
+<rect class="box" x="364" y="532" width="296" height="34" rx="13"/>
+<text class="node-title" x="512.0" y="554.5" text-anchor="middle">22 · Design decisions</text>
 </a>
 <a class="node neutral" data-id="card_28" data-title="23 · Design alternatives" data-detail="Alternatives considered, when they help, why not chosen." data-kind="component" href="23-design-alternatives.svg">
-<rect class="box" x="712" y="572" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="594.5" text-anchor="middle">23 · Design alternatives</text>
+<rect class="box" x="364" y="572" width="296" height="34" rx="13"/>
+<text class="node-title" x="512.0" y="594.5" text-anchor="middle">23 · Design alternatives</text>
 </a>
 <a class="node neutral" data-id="card_29" data-title="24 · Scope &amp; limitations" data-detail="In scope, out of scope, and where numbers stop." data-kind="component" href="24-scope-and-limitations.svg">
-<rect class="box" x="712" y="612" width="296" height="34" rx="13"/>
-<text class="node-title" x="860.0" y="634.5" text-anchor="middle">24 · Scope &amp; limitations</text>
+<rect class="box" x="364" y="612" width="296" height="34" rx="13"/>
+<text class="node-title" x="512.0" y="634.5" text-anchor="middle">24 · Scope &amp; limitations</text>
+</a>
+<a class="node neutral" data-id="card_30" data-title="25 · Kernel readiness" data-detail="epoll interest/ready lists, EPOLLET, kernel_ops." data-kind="component" href="25-kernel-readiness.svg">
+<rect class="box" x="712" y="492" width="296" height="34" rx="13"/>
+<text class="node-title" x="860.0" y="514.5" text-anchor="middle">25 · Kernel readiness</text>
+</a>
+<a class="node neutral" data-id="card_31" data-title="26 · One order, end to end" data-detail="Lifelines from client send through queue and engine to outputs." data-kind="component" href="26-end-to-end-sequence.svg">
+<rect class="box" x="712" y="532" width="296" height="34" rx="13"/>
+<text class="node-title" x="860.0" y="554.5" text-anchor="middle">26 · One order, end to end</text>
+</a>
+<a class="node neutral" data-id="card_32" data-title="27 · Queue-full backpressure" data-detail="Full queue stalls the producer; engine drains; TCP backpressure." data-kind="component" href="27-queue-full-backpressure.svg">
+<rect class="box" x="712" y="572" width="296" height="34" rx="13"/>
+<text class="node-title" x="860.0" y="594.5" text-anchor="middle">27 · Queue-full backpressure</text>
 </a>
 <g class="edge" data-from="p00" data-to="p04" data-label="flow" data-detail="Suggested reading order. Every page also has previous/next links.">
 <path class="edge-hit" d="M 188.0 105.0 L 214.0 105.0"/>
@@ -299,7 +316,7 @@ a.node:hover .box { stroke-width: 2.6; }
 </g>
 </g>
 <g class="page-header">
-<text class="header-eyebrow" x="32" y="25">ORDER MATCHING PIPELINE · DIAGRAM 01 · 2 OF 25</text>
+<text class="header-eyebrow" x="32" y="25">ORDER MATCHING PIPELINE · DIAGRAM 01 · 2 OF 28</text>
 <text class="header-title" x="32" y="54">Catalogue map</text>
 <text class="header-sub" x="32" y="77">Every focused diagram grouped by concern — click any card to open its standalone SVG</text>
 <a class="nav" href="index.html"><text class="nav-text" x="1276" y="32" text-anchor="end">Catalogue ↗</text></a>
@@ -308,13 +325,13 @@ a.node:hover .box { stroke-width: 2.6; }
 </g>
 <g class="inspector-wrap">
 <rect class="info-panel" x="1068" y="106" width="344" height="704" rx="16"/>
-<foreignObject x="1084" y="122" width="312" height="672"><div xmlns="http://www.w3.org/1999/xhtml" id="info-body" class="info-body"><h3>Explore the diagram</h3><span class="kind">Interactive map</span><p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p><h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p><h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p><div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. In <b>Fullscreen</b>: scroll or use +/− to zoom, drag empty space to pan, Reset fits again.</p></div></foreignObject>
+<foreignObject x="1084" y="122" width="312" height="672"><div xmlns="http://www.w3.org/1999/xhtml" id="info-body" class="info-body"><h3>Explore the diagram</h3><span class="kind">Interactive map</span><p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p><h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p><h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p><div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. In <b>Fullscreen</b>: scroll, pinch or use +/− to zoom; drag to pan; Fit resets the view and 100% resets zoom; double-click toggles fit ↔ zoom.</p></div></foreignObject>
 </g>
-<g class="fs-zoom" role="group" aria-label="Zoom controls"><g class="fs-zoom-btn" data-action="out" role="button" tabindex="0" aria-label="Zoom out"><rect class="fs-bg" x="812" y="80" width="28" height="22" rx="11"/><text class="fs-zoom-text" x="826" y="95" text-anchor="middle">−</text></g><g class="fs-zoom-btn" data-action="reset" role="button" tabindex="0" aria-label="Reset zoom"><rect class="fs-bg" x="844" y="80" width="54" height="22" rx="11"/><text class="fs-zoom-text" x="871" y="94.5" text-anchor="middle">Reset</text></g><g class="fs-zoom-btn" data-action="in" role="button" tabindex="0" aria-label="Zoom in"><rect class="fs-bg" x="902" y="80" width="28" height="22" rx="11"/><text class="fs-zoom-text" x="916" y="95" text-anchor="middle">+</text></g></g>
-<g class="fs-exit" role="button" tabindex="0" aria-label="Exit fullscreen"><rect class="fs-bg" x="964" y="80" width="96" height="22" rx="11"/><text class="fs-exit-text" x="1012" y="94.5" text-anchor="middle">Exit fullscreen</text></g>
+<g class="fs-zoom" role="group" aria-label="Zoom controls"><g class="fs-zoom-btn" data-action="out" role="button" tabindex="0" aria-label="Zoom out"><rect class="fs-bg" x="744" y="80" width="28" height="22" rx="11"/><text class="fs-zoom-text" x="758" y="95" text-anchor="middle">−</text></g><g class="fs-zoom-btn" data-action="reset" role="button" tabindex="0" aria-label="Reset zoom to 100%" title="Reset zoom to 100%"><rect class="fs-bg" x="776" y="80" width="64" height="22" rx="11"/><text class="fs-zoom-text fs-zoom-pct-text" x="808" y="94.5" text-anchor="middle">100%</text></g><g class="fs-zoom-btn" data-action="in" role="button" tabindex="0" aria-label="Zoom in"><rect class="fs-bg" x="844" y="80" width="28" height="22" rx="11"/><text class="fs-zoom-text" x="858" y="95" text-anchor="middle">+</text></g><g class="fs-zoom-btn" data-action="fit" role="button" tabindex="0" aria-label="Fit diagram to window" title="Fit to window"><rect class="fs-bg" x="876" y="80" width="46" height="22" rx="11"/><text class="fs-zoom-text" x="899" y="94.5" text-anchor="middle">Fit</text></g></g>
+<g class="fs-exit" role="button" tabindex="0" aria-label="Exit fullscreen"><rect class="fs-bg" x="926" y="80" width="112" height="22" rx="11"/><text class="fs-exit-text" x="982" y="94.5" text-anchor="middle">Exit fullscreen</text></g>
 <g class="page-footer">
 <line x1="32" y1="834" x2="1408" y2="834" stroke="#1b2c48" stroke-width="1"/>
-<text class="foot-note" x="32" y="854">Hover to focus · Shift + hover pins · Esc clears · Drag to select text · Fullscreen: scroll to zoom, drag to pan</text>
+<text class="foot-note" x="32" y="854">Hover to focus · Shift + hover pins · Esc clears · Drag to select text · Fullscreen: scroll / pinch to zoom, drag to pan, double-click toggles fit ↔ zoom</text>
 <text class="foot-note" x="1408" y="854" text-anchor="end">Self-contained SVG · works offline in a browser</text>
 <a class="nav" href="00-system-overview.svg"><text class="nav-text" x="32" y="882">← 00 · System overview</text></a>
 <a class="nav" href="index.html"><text class="nav-text" x="720" y="882" text-anchor="middle">All diagrams</text></a>
@@ -340,6 +357,10 @@ a.node:hover .box { stroke-width: 2.6; }
   var stage = document.querySelector(".stage");
   var view = {s: 1, ox: 0, oy: 0};
   var pan = null;
+  var pointers = {};
+  var pinch = null;
+  var lastTap = null;
+  var lastTouchAt = 0;
 
   function isFullscreen() {
     return root.classList.contains("is-fullscreen");
@@ -364,12 +385,16 @@ a.node:hover .box { stroke-width: 2.6; }
       }
     }
     root.classList.toggle("is-zoomed", isFullscreen() && view.s > 1.0005);
+    var pct = document.querySelector(".fs-zoom-pct-text");
+    if (pct) pct.textContent = Math.round(view.s * 100) + "%";
   }
   function resetView() {
     view.s = 1;
     view.ox = 0;
     view.oy = 0;
     pan = null;
+    pinch = null;
+    lastTap = null;
     root.classList.remove("is-panning");
     applyView();
   }
@@ -401,7 +426,7 @@ a.node:hover .box { stroke-width: 2.6; }
   }
   function zoomAction(action) {
     if (!isFullscreen()) return;
-    if (action === "reset") { resetView(); return; }
+    if (action === "reset" || action === "fit") { resetView(); return; }
     if (action === "in") zoomBy(1.4);
     else if (action === "out") zoomBy(1 / 1.4);
   }
@@ -421,7 +446,7 @@ a.node:hover .box { stroke-width: 2.6; }
       '<p>Hover any <b>node</b> to highlight it with its incoming (amber) and outgoing (cyan) links. Hover an <b>edge</b> to isolate that hand-off.</p>' +
       '<h4>Pin a view</h4><p><kbd>Shift</kbd> + hover a node or edge to pin it. While pinned, the inspector keeps that selection.</p>' +
       '<h4>Clear</h4><p>Press <kbd>Esc</kbd> to clear the pin.</p>' +
-      '<div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. In <b>Fullscreen</b>: scroll or use +/− to zoom, drag empty space to pan, Reset fits again.</p>';
+      '<div class="divider"></div><p class="hint">Click a neighbour name in this panel to pin it. Drag over diagram text to select it. In <b>Fullscreen</b>: scroll, pinch or use +/− to zoom; drag to pan; Fit resets the view and 100% resets zoom; double-click toggles fit ↔ zoom.</p>';
   }
   function clearClasses() {
     nodes.forEach(function (n) { n.classList.remove("hl", "focus", "peer"); });
@@ -569,6 +594,7 @@ a.node:hover .box { stroke-width: 2.6; }
   function setFullscreenUI(on) {
     root.classList.toggle("is-fullscreen", on);
     root.setAttribute("viewBox", on ? FULLSCREEN_VIEWBOX : DEFAULT_VIEWBOX);
+    clearPointers();
     resetView();
   }
   function exitFullscreenUI() {
@@ -638,7 +664,7 @@ a.node:hover .box { stroke-width: 2.6; }
 
   root.addEventListener("wheel", function (ev) {
     if (!isFullscreen()) return;
-    if (ev.target && ev.target.closest && ev.target.closest(".fs-zoom,.fs-exit")) return;
+    if (ev.target && ev.target.closest && ev.target.closest(".fs-zoom,.fs-exit,.fs-btn,.nav")) return;
     ev.preventDefault();
     var dy = ev.deltaY;
     if (ev.deltaMode === 1) dy *= 16;
@@ -650,7 +676,23 @@ a.node:hover .box { stroke-width: 2.6; }
   }, {passive: false});
 
   function isControlTarget(t) {
-    return !!(t && t.closest && t.closest(".fs-zoom,.fs-exit,.fs-btn"));
+    return !!(t && t.closest && t.closest(".fs-zoom,.fs-exit,.fs-btn,.nav"));
+  }
+  function clearPointers() {
+    for (var k in pointers) {
+      if (Object.prototype.hasOwnProperty.call(pointers, k)) delete pointers[k];
+    }
+    pinch = null;
+    pan = null;
+    lastTap = null;
+    root.classList.remove("is-panning");
+  }
+  function pointerList() {
+    var out = [];
+    for (var k in pointers) {
+      if (Object.prototype.hasOwnProperty.call(pointers, k)) out.push(pointers[k]);
+    }
+    return out;
   }
   function canStartPan(ev) {
     if (!isFullscreen() || view.s <= 1.0005) return false;
@@ -662,21 +704,122 @@ a.node:hover .box { stroke-width: 2.6; }
     if (t.closest && t.closest(".node,.edge,a,text,.info-panel,.inspector-wrap")) return false;
     return !!(t.classList && (t.classList.contains("bg") || t.classList.contains("panel") || t.classList.contains("panel-group")));
   }
+  function startTouchPointer(ev) {
+    var list = pointerList();
+    if (list.length === 1) {
+      var p1 = clientToRoot(ev.clientX, ev.clientY);
+      if (view.s > 1.0005) pan = {id: ev.pointerId, x: p1.x, y: p1.y, ox: view.ox, oy: view.oy};
+      else pan = null;
+      pinch = null;
+      root.classList.add("is-panning");
+    } else if (list.length === 2) {
+      var a = list[0], b = list[1];
+      var mid = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
+      var mr = clientToRoot(mid.x, mid.y);
+      pinch = {
+        dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        scale: view.s,
+        qx: (mr.x - FS_X - view.ox) / view.s,
+        qy: (mr.y - FS_Y - view.oy) / view.s
+      };
+      pan = null;
+      lastTap = null;
+      for (var k in pointers) {
+        if (Object.prototype.hasOwnProperty.call(pointers, k)) pointers[k].moved = true;
+      }
+      root.classList.add("is-panning");
+    }
+  }
+  function endTouchPointer(ev, cancelled) {
+    var rec = pointers[ev.pointerId];
+    if (!rec) return;
+    delete pointers[ev.pointerId];
+    try { if (root.releasePointerCapture) root.releasePointerCapture(ev.pointerId); } catch (e) {}
+    var list = pointerList();
+    if (list.length === 1) {
+      var rem = list[0];
+      var p = clientToRoot(rem.x, rem.y);
+      pinch = null;
+      pan = {id: rem.id, x: p.x, y: p.y, ox: view.ox, oy: view.oy};
+    } else if (list.length === 0) {
+      pinch = null;
+      pan = null;
+      root.classList.remove("is-panning");
+      if (!cancelled && !rec.moved && ev.type === "pointerup") {
+        var now = Date.now();
+        if (lastTap && now - lastTap.t <= 320 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) <= 14) {
+          lastTap = null;
+          lastTouchAt = now;
+          toggleZoomAt(ev.clientX, ev.clientY);
+          return;
+        }
+        lastTap = {x: ev.clientX, y: ev.clientY, t: now};
+      }
+    }
+  }
+  function toggleZoomAt(clientX, clientY) {
+    if (!isFullscreen()) return;
+    if (view.s > 1.05) {
+      resetView();
+    } else {
+      var p = clientToRoot(clientX, clientY);
+      zoomAtPoint(p.x, p.y, 1.9);
+    }
+  }
   root.addEventListener("pointerdown", function (ev) {
-    if (!canStartPan(ev)) return;
+    if (!isFullscreen() || isControlTarget(ev.target)) return;
+    if (ev.pointerType !== "touch") {
+      if (!canStartPan(ev)) return;
+      ev.preventDefault();
+      var p0 = clientToRoot(ev.clientX, ev.clientY);
+      pan = {id: ev.pointerId, x: p0.x, y: p0.y, ox: view.ox, oy: view.oy};
+      root.classList.add("is-panning");
+      try { if (root.setPointerCapture) root.setPointerCapture(ev.pointerId); } catch (e) {}
+      return;
+    }
     ev.preventDefault();
-    var p = clientToRoot(ev.clientX, ev.clientY);
-    pan = {id: ev.pointerId, x: p.x, y: p.y, ox: view.ox, oy: view.oy};
-    root.classList.add("is-panning");
+    lastTouchAt = Date.now();
     try { if (root.setPointerCapture) root.setPointerCapture(ev.pointerId); } catch (e) {}
+    pointers[ev.pointerId] = {
+      id: ev.pointerId, x: ev.clientX, y: ev.clientY,
+      sx: ev.clientX, sy: ev.clientY, moved: false
+    };
+    startTouchPointer(ev);
   });
   root.addEventListener("pointermove", function (ev) {
-    if (!pan || ev.pointerId !== pan.id) return;
+    if (!isFullscreen()) return;
+    if (ev.pointerType !== "touch") {
+      if (!pan || ev.pointerId !== pan.id) return;
+      ev.preventDefault();
+      var p = clientToRoot(ev.clientX, ev.clientY);
+      view.ox = pan.ox + (p.x - pan.x);
+      view.oy = pan.oy + (p.y - pan.y);
+      applyView();
+      return;
+    }
+    var rec = pointers[ev.pointerId];
+    if (!rec) return;
     ev.preventDefault();
-    var p = clientToRoot(ev.clientX, ev.clientY);
-    view.ox = pan.ox + (p.x - pan.x);
-    view.oy = pan.oy + (p.y - pan.y);
-    applyView();
+    if (Math.abs(ev.clientX - rec.sx) > 4 || Math.abs(ev.clientY - rec.sy) > 4) rec.moved = true;
+    rec.x = ev.clientX;
+    rec.y = ev.clientY;
+    var list = pointerList();
+    if (list.length === 2 && pinch) {
+      var a = list[0], b = list[1];
+      var mid = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
+      var dist = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+      var mr = clientToRoot(mid.x, mid.y);
+      var next = Math.max(1, Math.min(MAX_ZOOM, pinch.scale * dist / pinch.dist));
+      view.s = next;
+      view.ox = (mr.x - FS_X) - next * pinch.qx;
+      view.oy = (mr.y - FS_Y) - next * pinch.qy;
+      applyView();
+    } else if (list.length === 1 && pan && pan.id === ev.pointerId && view.s > 1.0005) {
+      var p2 = clientToRoot(ev.clientX, ev.clientY);
+      view.ox = pan.ox + (p2.x - pan.x);
+      view.oy = pan.oy + (p2.y - pan.y);
+      applyView();
+    }
   });
   function endPan(ev) {
     if (!pan) return;
@@ -686,9 +829,27 @@ a.node:hover .box { stroke-width: 2.6; }
     root.classList.remove("is-panning");
     try { if (root.releasePointerCapture) root.releasePointerCapture(id); } catch (e) {}
   }
-  root.addEventListener("pointerup", endPan);
-  root.addEventListener("pointercancel", endPan);
-  root.addEventListener("lostpointercapture", endPan);
+  root.addEventListener("pointerup", function (ev) {
+    if (ev.pointerType === "touch") endTouchPointer(ev, false);
+    else endPan(ev);
+  });
+  root.addEventListener("pointercancel", function (ev) {
+    if (ev.pointerType === "touch") endTouchPointer(ev, true);
+    else endPan(ev);
+  });
+  root.addEventListener("lostpointercapture", function (ev) {
+    if (ev.pointerType === "touch") {
+      if (pointers[ev.pointerId]) endTouchPointer(ev, true);
+    } else {
+      endPan(ev);
+    }
+  });
+  root.addEventListener("dblclick", function (ev) {
+    if (!isFullscreen() || isControlTarget(ev.target)) return;
+    if (Date.now() - lastTouchAt < 600) return;
+    ev.preventDefault();
+    toggleZoomAt(ev.clientX, ev.clientY);
+  });
 
   window.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" || ev.key === "Esc") {

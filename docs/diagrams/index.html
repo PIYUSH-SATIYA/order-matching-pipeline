@@ -31,10 +31,10 @@ footer { margin-top: 44px; color: #6b84a6; font-size: 12px; border-top: 1px soli
 <div class="wrap">
 <p class="eyebrow">Order Matching Pipeline</p>
 <h1>Diagram catalogue</h1>
-<p class="lead">Twenty-five standalone SVG diagrams that explain the project from scratch: one benchmark run end to end, how each subsystem works, how it is measured, what the experiments found, and where the trade-offs and limits are. Every diagram opens on its own in a browser and needs no server or network.</p>
+<p class="lead">Twenty-eight standalone SVG diagrams that explain the project from scratch: one benchmark run end to end, how each subsystem works, how it is measured, what the experiments found, where the trade-offs and limits are, and three cross-cutting views of kernel readiness and order flow. Every diagram opens on its own in a browser and needs no server or network.</p>
 <div class="howto">
-<div><b>Read in order</b>00 to 24 build up from the system overview to the results and limitations. Each SVG has previous / next links.</div>
-<div><b>Hover, pin, fullscreen</b>Hover a node or arrow to focus its neighbourhood. Shift + hover pins; Esc clears. Drag to select text. Fullscreen shows diagram only.</div>
+<div><b>Read in order</b>00 to 27 build up from the system overview to the results and limitations, then close with kernel readiness and two lifeline sequences. Each SVG has previous / next links.</div>
+<div><b>Hover, pin, fullscreen</b>Hover a node or arrow to focus its neighbourhood. Shift + hover pins; Esc clears. Drag to select text. Fullscreen: scroll, pinch or +/− to zoom, drag to pan, Fit or 100% resets, double-click toggles fit ↔ zoom.</div>
 <div><b>Self-contained</b>Each SVG embeds its styles, script and inspector panel. Copy one file anywhere and it still works offline.</div>
 </div>
 
@@ -91,6 +91,14 @@ footer { margin-top: 44px; color: #6b84a6; font-size: 12px; border-top: 1px soli
 <a class="card" href="22-design-decisions.svg"><span class="num">22</span><span class="title">Design decisions</span><span class="sub">Six architectural choices: the context that forced each one, what was chosen, and what it costs</span></a>
 <a class="card" href="23-design-alternatives.svg"><span class="num">23</span><span class="title">Design alternatives</span><span class="sub">Other architectures and mechanisms that were considered, when they would be better, and why they were not chosen here</span></a>
 <a class="card" href="24-scope-and-limitations.svg"><span class="num">24</span><span class="title">Scope &amp; limitations</span><span class="sub">What the project covers, what it deliberately leaves out, and where the numbers stop being portable</span></a>
+</div>
+</section>
+<section>
+<h2>Kernel &amp; sequences</h2>
+<div class="grid">
+<a class="card" href="25-kernel-readiness.svg"><span class="num">25</span><span class="title">Kernel readiness brick</span><span class="sub">epoll interest list, ready list, EPOLLET draining, and the kernel_ops cost of one network thread</span></a>
+<a class="card" href="26-end-to-end-sequence.svg"><span class="num">26</span><span class="title">One order, end to end</span><span class="sub">Lifelines from client send and network parse through queue and engine to counters, samples, and outputs</span></a>
+<a class="card" href="27-queue-full-backpressure.svg"><span class="num">27</span><span class="title">Queue-full backpressure</span><span class="sub">A full queue stalls the producer in push while the engine drains; TCP backpressure reaches the sender</span></a>
 </div>
 </section>
 <footer>Standalone SVG files · no external assets, fonts, or scripts · open any diagram directly in a browser.</footer>
